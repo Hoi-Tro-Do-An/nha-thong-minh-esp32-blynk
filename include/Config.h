@@ -34,10 +34,10 @@
 #define PIN_RELAY_PUMP      19  // Relay 3 - Bơm tưới cây
 #define PIN_RELAY_OXY       21  // Relay 4 - Máy sục khí
 
-// Động cơ DC mở/đóng cổng
-#define PIN_GATE_OPEN       15  // Động cơ quay mở cổng (strapping pin)
-#define PIN_GATE_CLOSE      12  // Động cơ quay đóng cổng (strapping pin)
-#define GATE_RUN_MS       5000UL // Thời gian chạy hết hành trình (chỉnh theo cổng thực)
+// Driver cầu H L298N điều khiển mái che
+#define PIN_AWNING_OPEN     15  // Mở mái che (Cuộn ra) - strapping pin
+#define PIN_AWNING_CLOSE    12  // Thu mái che (Cuộn vào) - strapping pin
+#define AWNING_RUN_MS     5000UL // Thời gian chạy hết hành trình (chỉnh theo mái che thực)
 
 #define PIN_BUZZER          16  // Buzzer cảnh báo
 
@@ -56,6 +56,12 @@
 // Mực nước bể: khoảng cách từ cảm biến xuống đáy bể (cm)
 #define TANK_DEPTH_CM        100
 #define WATER_LOW_PERCENT     20  // Dưới 20% -> cảnh báo cạn
+
+// Ngưỡng nhiệt độ tự động bật/tắt quạt & máy sục khí
+#define AIR_TEMP_HIGH       32.0f // > 32°C -> bật quạt
+#define AIR_TEMP_LOW        29.0f // < 29°C -> tắt quạt
+#define WATER_TEMP_HIGH     30.0f // > 30°C -> bật máy sục khí
+#define WATER_TEMP_LOW      28.0f // < 28°C -> tắt máy sục khí
 
 // Chu kỳ đọc cảm biến (ms) - DHT22 cần >= 2000ms giữa 2 lần đọc
 #define SENSOR_READ_INTERVAL  2000L

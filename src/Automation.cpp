@@ -43,7 +43,18 @@ void processAutomation(const SensorData& data) {
 
   // 3. TỰ ĐỘNG HÓA (nếu bật auto mode)
   if (autoMode) {
-    // A. Bơm tưới cây theo độ ẩm đất
+    // A. Mái che tự động theo cảm biến mưa (L298N)
+    if (data.isRaining && !isAwningOpen()) {
+      Serial.println("[AUTO] Phat hien mua -> Mo mai che (Cuon ra)!");
+      openAwning();
+      updateBlynkDeviceState();
+    } else if (!data.isRaining && isAwningOpen()) {
+      Serial.println("[AUTO] Tanh rao -> Thu mai che (Cuon vao)!");
+      closeAwning();
+      updateBlynkDeviceState();
+    }
+
+    // B. Bơm tưới cây theo độ ẩm đất
     if (data.soilMoisturePercent < SOIL_DRY_THRESHOLD && !getPumpState()) {
       Serial.println("[AUTO] Dat kho -> Bat bom tuoi cay!");
       setPump(true);
@@ -54,10 +65,27 @@ void processAutomation(const SensorData& data) {
       updateBlynkDeviceState();
     }
 
-    // B. Sục khí khi nước ấm (cá dễ stress khi nhiệt độ cao)
-    if (data.waterTemp > 30.0f && !getOxyState()) {
+    // C. Quạt thông gió theo nhiệt độ không khí DHT22 (chỉ tắt khi không có cảnh báo cồn)
+    if (!isnan(data.airTemp)) {
+      if (data.airTemp > AIR_TEMP_HIGH && !getFanState()) {
+        Serial.println("[AUTO] Nhiet do khong khi cao -> Bat quat!");
+        setFan(true);
+        updateBlynkDeviceState();
+      } else if (!data.alcoholDetected && data.airTemp < AIR_TEMP_LOW && getFanState()) {
+        Serial.println("[AUTO] Nhiet do khong khi mat -> Tat quat!");
+        setFan(false);
+        updateBlynkDeviceState();
+      }
+    }
+
+    // D. Sục khí theo nhiệt độ nước DS18B20
+    if (data.waterTemp > WATER_TEMP_HIGH && !getOxyState()) {
       Serial.println("[AUTO] Nuoc am -> Bat may suc khi!");
       setOxy(true);
+      updateBlynkDeviceState();
+    } else if (data.waterTemp > -100.0f && data.waterTemp < WATER_TEMP_LOW && getOxyState()) {
+      Serial.println("[AUTO] Nuoc mat -> Tat may suc khi!");
+      setOxy(false);
       updateBlynkDeviceState();
     }
   }

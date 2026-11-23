@@ -8,10 +8,10 @@ static bool stateOxy   = false;
 static bool buzzerManual = false;
 static bool buzzerAlarm  = false;
 
-// Trạng thái cổng
-static bool     gateOpen       = false;
-static bool     gateRunning    = false;
-static unsigned long gateStart = 0;
+// Trạng thái mái che (L298N)
+static bool          awningOpen    = false;
+static bool          awningRunning = false;
+static unsigned long awningStart   = 0;
 
 static void updateBuzzer() {
   digitalWrite(PIN_BUZZER, (buzzerManual || buzzerAlarm) ? HIGH : LOW);
@@ -30,12 +30,12 @@ void initActuators() {
   digitalWrite(PIN_RELAY_OXY, RELAY_OFF);
   digitalWrite(PIN_BUZZER, LOW);
 
-  pinMode(PIN_GATE_OPEN, OUTPUT);
-  pinMode(PIN_GATE_CLOSE, OUTPUT);
-  digitalWrite(PIN_GATE_OPEN, LOW);
-  digitalWrite(PIN_GATE_CLOSE, LOW);
+  pinMode(PIN_AWNING_OPEN, OUTPUT);
+  pinMode(PIN_AWNING_CLOSE, OUTPUT);
+  digitalWrite(PIN_AWNING_OPEN, LOW);
+  digitalWrite(PIN_AWNING_CLOSE, LOW);
 
-  Serial.println("[ACTUATOR] Khoi tao relay + dong co cong xong.");
+  Serial.println("[ACTUATOR] Khoi tao relay + dong co mai che (L298N) xong.");
 }
 
 void setLight(bool state) {
@@ -63,37 +63,37 @@ bool getFanState()   { return stateFan; }
 bool getPumpState()  { return statePump; }
 bool getOxyState()   { return stateOxy; }
 
-void openGate() {
-  digitalWrite(PIN_GATE_CLOSE, LOW);
-  digitalWrite(PIN_GATE_OPEN, HIGH);
-  gateOpen      = true;
-  gateRunning   = true;
-  gateStart     = millis();
-  Serial.println("[ACTUATOR] Mo cong...");
+void openAwning() {
+  digitalWrite(PIN_AWNING_CLOSE, LOW);
+  digitalWrite(PIN_AWNING_OPEN, HIGH);
+  awningOpen    = true;
+  awningRunning = true;
+  awningStart   = millis();
+  Serial.println("[ACTUATOR] Mo mai che (Cuon ra)...");
 }
 
-void closeGate() {
-  digitalWrite(PIN_GATE_OPEN, LOW);
-  digitalWrite(PIN_GATE_CLOSE, HIGH);
-  gateOpen      = false;
-  gateRunning   = true;
-  gateStart     = millis();
-  Serial.println("[ACTUATOR] Dong cong...");
+void closeAwning() {
+  digitalWrite(PIN_AWNING_OPEN, LOW);
+  digitalWrite(PIN_AWNING_CLOSE, HIGH);
+  awningOpen    = false;
+  awningRunning = true;
+  awningStart   = millis();
+  Serial.println("[ACTUATOR] Thu mai che (Cuon vao)...");
 }
 
-void stopGate() {
-  digitalWrite(PIN_GATE_OPEN, LOW);
-  digitalWrite(PIN_GATE_CLOSE, LOW);
-  gateRunning = false;
-  Serial.println("[ACTUATOR] Dung dong co cong.");
+void stopAwning() {
+  digitalWrite(PIN_AWNING_OPEN, LOW);
+  digitalWrite(PIN_AWNING_CLOSE, LOW);
+  awningRunning = false;
+  Serial.println("[ACTUATOR] Dung dong co mai che.");
 }
 
-bool isGateOpen() { return gateOpen; }
+bool isAwningOpen() { return awningOpen; }
 
 // Gọi liên tục trong loop: tự dừng động cơ sau khi chạy hết hành trình
 void updateActuators() {
-  if (gateRunning && (millis() - gateStart >= GATE_RUN_MS)) {
-    stopGate();
+  if (awningRunning && (millis() - awningStart >= AWNING_RUN_MS)) {
+    stopAwning();
   }
 }
 

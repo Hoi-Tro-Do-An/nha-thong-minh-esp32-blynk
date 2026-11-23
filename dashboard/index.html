@@ -3,426 +3,354 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart Home Dashboard - ESP32 & Blynk IoT</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <title>Nhà Thông Minh ESP32 - Blynk Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
     :root {
-      --bg-color: #0c1017;
-      --card-bg: rgba(22, 27, 34, 0.85);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --primary: #00d2ff;
-      --primary-glow: rgba(0, 210, 255, 0.3);
-      --success: #00e676;
-      --warning: #ffab00;
-      --danger: #ff3d71;
-      --text-main: #f0f6fc;
-      --text-muted: #8b949e;
+      --bg: #0b1120;
+      --card: rgba(17, 25, 40, 0.88);
+      --border: rgba(255, 255, 255, 0.08);
+      --primary: #38bdf8;
+      --primary-glow: rgba(56, 189, 248, 0.28);
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Inter', sans-serif;
-      background: radial-gradient(circle at top left, #161f30, #0c1017 60%);
-      color: var(--text-main);
+      background: radial-gradient(circle at top left, #172554 0%, #0b1120 55%);
+      color: var(--text);
       min-height: 100vh;
-      padding: 24px;
+      padding: 20px;
     }
-
     .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 28px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--card-border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
     }
     .header h1 {
-      font-size: 24px;
-      font-weight: 700;
-      background: linear-gradient(90deg, #00d2ff, #3a7bd5);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .status-badge {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(0, 230, 118, 0.1);
-      border: 1px solid var(--success);
-      color: var(--success);
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 600;
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
+      border-radius: 999px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--muted); color: var(--muted); background: rgba(148, 163, 184, 0.1);
     }
-    .status-badge .dot {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--success);
-      box-shadow: 0 0 10px var(--success);
-      animation: pulse 1.5s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
-    }
+    .status-badge.online { border-color: var(--success); color: var(--success); background: rgba(34, 197, 94, 0.12); }
+    .status-badge.offline { border-color: var(--danger); color: var(--danger); background: rgba(239, 68, 68, 0.12); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .status-badge.online .dot { box-shadow: 0 0 8px var(--success); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 20px;
-    }
-
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
     .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 20px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; backdrop-filter: blur(12px); box-shadow: 0 8px 24px rgba(0,0,0,0.28);
     }
     .card-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin-bottom: 18px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase;
+      letter-spacing: 0.7px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
     }
     .card-title i { color: var(--primary); }
 
-    /* Controls Grid */
-    .btn-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .control-btn {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 16px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      color: var(--text-main);
-      transition: all 0.25s ease;
-      font-size: 14px;
-      font-weight: 500;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px 12px; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; gap: 8px; color: var(--text); transition: all 0.2s ease;
+      font-size: 13px; font-weight: 600;
     }
-    .control-btn i { font-size: 26px; color: var(--text-muted); transition: all 0.25s; }
-    .control-btn:hover {
-      background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(255, 255, 255, 0.2);
+    .control-btn i { font-size: 24px; color: var(--muted); transition: all 0.2s; }
+    .control-btn .state-pill {
+      font-size: 11px; padding: 2px 9px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); color: var(--muted);
     }
+    .control-btn:hover { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.2); }
     .control-btn.active {
-      background: rgba(0, 210, 255, 0.12);
-      border-color: var(--primary);
-      box-shadow: 0 0 18px var(--primary-glow);
+      background: rgba(56,189,248,0.14); border-color: var(--primary); box-shadow: 0 0 16px var(--primary-glow);
     }
     .control-btn.active i { color: var(--primary); }
+    .control-btn.active .state-pill { background: var(--primary); color: #082f49; }
+
+    .control-btn.active-success {
+      background: rgba(34,197,94,0.14); border-color: var(--success); box-shadow: 0 0 16px rgba(34,197,94,0.25);
+    }
+    .control-btn.active-success i { color: var(--success); }
+    .control-btn.active-success .state-pill { background: var(--success); color: #052e16; }
 
     .control-btn.active-warning {
-      background: rgba(255, 171, 0, 0.12);
-      border-color: var(--warning);
-      box-shadow: 0 0 18px rgba(255, 171, 0, 0.3);
+      background: rgba(245,158,11,0.14); border-color: var(--warning); box-shadow: 0 0 16px rgba(245,158,11,0.25);
     }
     .control-btn.active-warning i { color: var(--warning); }
+    .control-btn.active-warning .state-pill { background: var(--warning); color: #451a03; }
 
     .control-btn.active-danger {
-      background: rgba(255, 61, 113, 0.12);
-      border-color: var(--danger);
-      box-shadow: 0 0 18px rgba(255, 61, 113, 0.3);
+      background: rgba(239,68,68,0.15); border-color: var(--danger); box-shadow: 0 0 16px rgba(239,68,68,0.28);
     }
     .control-btn.active-danger i { color: var(--danger); }
+    .control-btn.active-danger .state-pill { background: var(--danger); color: #fff; }
 
-    /* Sensor Gauges */
+    .span-2 { grid-column: span 2; }
+
     .metric-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,0.05); gap: 10px;
     }
     .metric-row:last-child { border-bottom: none; }
-    .metric-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 14px;
-    }
+    .metric-info { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
     .metric-info i {
-      width: 32px; height: 32px;
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 8px;
-      display: flex; align-items: center; justify-content: center;
-      color: var(--primary);
+      width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,0.05);
+      display: flex; align-items: center; justify-content: center; color: var(--primary);
     }
-    .metric-val {
-      font-size: 18px;
-      font-weight: 700;
-    }
+    .metric-val { font-size: 15.5px; font-weight: 700; text-align: right; }
     .val-safe { color: var(--success); }
     .val-warn { color: var(--warning); }
     .val-danger { color: var(--danger); }
 
-    .feed-btn {
-      grid-column: span 2;
-      background: linear-gradient(135deg, #00d2ff, #0072ff);
-      color: #fff;
-      border: none;
-      font-weight: 600;
-      box-shadow: 0 4px 15px rgba(0, 210, 255, 0.3);
-    }
-    .feed-btn i { color: #fff !important; }
-    .feed-btn:active { transform: scale(0.97); }
+    .bar-wrap { width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; margin-top: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: var(--primary); border-radius: 999px; transition: width 0.35s ease; }
 
-    .footer {
-      text-align: center;
-      margin-top: 32px;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
+    .footer { text-align: center; margin-top: 22px; font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
-
   <div class="header">
-    <h1><i class="fa-solid fa-house-signal"></i> BẢNG ĐIỀU KHIỂN NHÀ THÔNG MINH ESP32</h1>
-    <div class="status-badge" id="blynk-status">
-      <div class="dot"></div>
-      <span id="status-text">Đang kết nối Cloud...</span>
+    <h1><i class="fa-solid fa-house-signal"></i> NHÀ THÔNG MINH ESP32</h1>
+    <div class="status-badge" id="status-badge">
+      <span class="dot"></span>
+      <span id="status-text">Đang kết nối...</span>
     </div>
   </div>
 
   <div class="grid">
-    <!-- Cụm 1: 4 Relay Kênh -->
+    <!-- 4 Kênh Relay -->
     <div class="card">
       <div class="card-title"><i class="fa-solid fa-bolt"></i> Điều Khiển Thiết Bị (Relay 4 Kênh)</div>
       <div class="btn-grid">
-        <button class="control-btn" id="btn-light" onclick="togglePin('V0')">
+        <button class="control-btn" id="btn-V0" onclick="togglePin('V0')">
           <i class="fa-solid fa-lightbulb"></i>
           <span>Đèn Chiếu Sáng</span>
+          <span class="state-pill" id="lbl-V0">TẮT</span>
         </button>
-        <button class="control-btn" id="btn-fan" onclick="togglePin('V1')">
+        <button class="control-btn" id="btn-V1" onclick="togglePin('V1')">
           <i class="fa-solid fa-fan"></i>
-          <span>Quạt Thông Gió</span>
+          <span>Quạt</span>
+          <span class="state-pill" id="lbl-V1">TẮT</span>
         </button>
-        <button class="control-btn" id="btn-pump" onclick="togglePin('V2')">
+        <button class="control-btn" id="btn-V2" onclick="togglePin('V2')">
           <i class="fa-solid fa-faucet-drip"></i>
-          <span>Bơm Tưới Cây</span>
+          <span>Bơm Nước</span>
+          <span class="state-pill" id="lbl-V2">TẮT</span>
         </button>
-        <button class="control-btn" id="btn-oxy" onclick="togglePin('V3')">
+        <button class="control-btn" id="btn-V3" onclick="togglePin('V3')">
           <i class="fa-solid fa-water"></i>
-          <span>Máy Sục Khí Hồ Cá</span>
+          <span>Máy Sục Khí</span>
+          <span class="state-pill" id="lbl-V3">TẮT</span>
         </button>
       </div>
     </div>
 
-    <!-- Cụm 2: Giàn phơi & Cho cá ăn (Servo) & Còi -->
+    <!-- Mái Che, Tự Động & Báo Động -->
     <div class="card">
-      <div class="card-title"><i class="fa-solid fa-gears"></i> Cơ Cấu Chấp Hành (Servo & Còi)</div>
+      <div class="card-title"><i class="fa-solid fa-sliders"></i> Mái Che (L298N), Tự Động &amp; Còi Báo</div>
       <div class="btn-grid">
-        <button class="control-btn" id="btn-roof" onclick="togglePin('V5')">
+        <button class="control-btn" id="btn-V5" onclick="togglePin('V5')">
           <i class="fa-solid fa-umbrella"></i>
-          <span>Mái Che Giàn Phơi</span>
+          <span>Mái Che (L298N)</span>
+          <span class="state-pill" id="lbl-V5">THU VÀO</span>
         </button>
-        <button class="control-btn" id="btn-buzzer" onclick="togglePin('V8')">
+        <button class="control-btn" id="btn-V8" onclick="togglePin('V8')">
           <i class="fa-solid fa-bullhorn"></i>
-          <span>Còi Báo Động</span>
+          <span>Còi Báo (Buzzer)</span>
+          <span class="state-pill" id="lbl-V8">TẮT</span>
         </button>
-        <button class="control-btn feed-btn" onclick="feedFish()">
-          <i class="fa-solid fa-fish"></i>
-          <span>Bấm Cho Cá Ăn (Servo SG90)</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Cụm 3: Chế độ Hệ Thống -->
-    <div class="card">
-      <div class="card-title"><i class="fa-solid fa-shield-halved"></i> Chế Độ Hoạt Động</div>
-      <div class="btn-grid">
-        <button class="control-btn" id="btn-auto" onclick="togglePin('V7')">
+        <button class="control-btn span-2" id="btn-V6" onclick="togglePin('V6')">
           <i class="fa-solid fa-robot"></i>
-          <span>Chế Độ Tự Động (Auto)</span>
-        </button>
-        <button class="control-btn" id="btn-sec" onclick="togglePin('V6')">
-          <i class="fa-solid fa-person-walking-dashed-line-arrow-right"></i>
-          <span>Chống Trộm (An Ninh)</span>
+          <span>Chế Độ Tự Động Hóa (Auto)</span>
+          <span class="state-pill" id="lbl-V6">THỦ CÔNG</span>
         </button>
       </div>
     </div>
 
-    <!-- Cụm 4: Giám Sát Cảm Biến Thời Gian Thực -->
+    <!-- Cảm Biến Môi Trường -->
     <div class="card">
-      <div class="card-title"><i class="fa-solid fa-chart-line"></i> Dữ Liệu Cảm Biến Thời Gian Thực</div>
-      
+      <div class="card-title"><i class="fa-solid fa-temperature-half"></i> Môi Trường &amp; An Toàn</div>
       <div class="metric-row">
-        <div class="metric-info">
-          <i class="fa-solid fa-temperature-three-quarters"></i>
-          <span>Nhiệt độ nước (DS18B20)</span>
-        </div>
-        <div class="metric-val val-safe" id="val-temp">-- °C</div>
+        <div class="metric-info"><i class="fa-solid fa-temperature-three-quarters"></i><span>Nhiệt độ không khí (DHT22)</span></div>
+        <div class="metric-val" id="val-V11">-- °C</div>
       </div>
-
       <div class="metric-row">
-        <div class="metric-info">
-          <i class="fa-solid fa-plant-wilt"></i>
-          <span>Độ ẩm đất tưới cây</span>
-        </div>
-        <div class="metric-val val-safe" id="val-soil">-- %</div>
+        <div class="metric-info"><i class="fa-solid fa-droplet"></i><span>Độ ẩm không khí (DHT22)</span></div>
+        <div class="metric-val" id="val-V18">-- %</div>
       </div>
-
       <div class="metric-row">
-        <div class="metric-info">
-          <i class="fa-solid fa-smog"></i>
-          <span>Nồng độ khói / Gas (MQ-2)</span>
-        </div>
-        <div class="metric-val val-safe" id="val-smoke">--</div>
+        <div class="metric-info"><i class="fa-solid fa-cloud-showers-heavy"></i><span>Cảm biến mưa</span></div>
+        <div class="metric-val" id="val-V12">--</div>
       </div>
-
       <div class="metric-row">
-        <div class="metric-info">
-          <i class="fa-solid fa-cloud-showers-heavy"></i>
-          <span>Cảm biến mưa</span>
-        </div>
-        <div class="metric-val" id="val-rain">--</div>
+        <div class="metric-info"><i class="fa-solid fa-wine-bottle"></i><span>Cảm biến hơi cồn (MQ-3)</span></div>
+        <div class="metric-val" id="val-V10">--</div>
       </div>
+    </div>
 
+    <!-- Cảm Biến Nước & Đất -->
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-water"></i> Bể Nước &amp; Độ Ẩm Đất</div>
       <div class="metric-row">
-        <div class="metric-info">
-          <i class="fa-solid fa-water-ladder"></i>
-          <span>Mực nước hồ nuôi</span>
-        </div>
-        <div class="metric-val" id="val-water">--</div>
+        <div class="metric-info"><i class="fa-solid fa-thermometer"></i><span>Nhiệt độ nước (DS18B20)</span></div>
+        <div class="metric-val" id="val-V14">-- °C</div>
       </div>
-
-      <div class="metric-row">
-        <div class="metric-info">
-          <i class="fa-solid fa-user-shield"></i>
-          <span>Trạng thái PIR (Chuyển động)</span>
+      <div class="metric-row" style="flex-direction:column;align-items:stretch;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="metric-info"><i class="fa-solid fa-seedling"></i><span>Độ ẩm đất</span></div>
+          <div class="metric-val" id="val-V13">-- %</div>
         </div>
-        <div class="metric-val" id="val-pir">--</div>
+        <div class="bar-wrap"><div class="bar-fill" id="bar-V13"></div></div>
+      </div>
+      <div class="metric-row" style="flex-direction:column;align-items:stretch;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="metric-info"><i class="fa-solid fa-fill-drip"></i><span>Mực nước bể</span></div>
+          <div class="metric-val" id="val-V17">-- %</div>
+        </div>
+        <div class="bar-wrap"><div class="bar-fill" id="bar-V17"></div></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric-info"><i class="fa-solid fa-ruler-vertical"></i><span>Khoảng cách mặt nước (HC-SR04)</span></div>
+        <div class="metric-val" id="val-V16">-- cm</div>
+      </div>
+      <div class="metric-row">
+        <div class="metric-info"><i class="fa-solid fa-triangle-exclamation"></i><span>Trạng thái mực nước</span></div>
+        <div class="metric-val" id="val-V15">--</div>
       </div>
     </div>
   </div>
 
   <div class="footer">
-    ESP32 Smart Home System | Kết nối qua Blynk IoT Cloud REST API
+    ESP32 Smart Home • Template TMPL6Q4JxeNQu • Cập nhật tự động mỗi 2.5 giây
   </div>
 
   <script>
     const BLYNK_TOKEN = "mnM5QXUVcOnD5jTrAOwNQsBAfWchEWiJ";
-    const BLYNK_BASE_URL = "https://blynk.cloud/external/api";
+    const API = "https://blynk.cloud/external/api";
+    const CONTROL_PINS = ["V0", "V1", "V2", "V3", "V5", "V6", "V8"];
+    const ALL_PINS = ["V0","V1","V2","V3","V5","V6","V8","V10","V11","V12","V13","V14","V15","V16","V17","V18"];
 
-    const state = {
-      V0: 0, V1: 0, V2: 0, V3: 0, V5: 0, V6: 0, V7: 0, V8: 0
-    };
-
-    async function sendCommand(pin, value) {
-      try {
-        const res = await fetch(`${BLYNK_BASE_URL}/update?token=${BLYNK_TOKEN}&${pin}=${value}`);
-        return res.ok;
-      } catch (e) {
-        console.error("Lỗi gửi lệnh:", e);
-        return false;
-      }
-    }
+    const state = { V0: 0, V1: 0, V2: 0, V3: 0, V5: 0, V6: 1, V8: 0 };
 
     async function togglePin(pin) {
-      const nextVal = state[pin] === 1 ? 0 : 1;
-      state[pin] = nextVal;
-      updateUI();
-      await sendCommand(pin, nextVal);
-    }
-
-    async function feedFish() {
-      await sendCommand('V4', 1);
-      alert("Đã gửi lệnh cho cá ăn thành công!");
-    }
-
-    async function pollBlynkData() {
+      const next = state[pin] === 1 ? 0 : 1;
+      state[pin] = next;
+      renderControls();
       try {
-        const pins = "V0,V1,V2,V3,V5,V6,V7,V8,V10,V11,V12,V13,V14,V15";
-        const res = await fetch(`${BLYNK_BASE_URL}/get?token=${BLYNK_TOKEN}&${pins.split(',').join('&')}`);
-        
-        if (res.ok) {
-          document.getElementById('status-text').innerText = "ESP32 Đã Kết Nối";
-          document.getElementById('status-text').style.color = "var(--success)";
-          
-          // Đọc từng chân
-          for (let p of ['V0','V1','V2','V3','V5','V6','V7','V8']) {
-            try {
-              const r = await fetch(`${BLYNK_BASE_URL}/get?token=${BLYNK_TOKEN}&${p}`);
-              const val = await r.json();
-              state[p] = parseInt(val) || 0;
-            } catch(e){}
-          }
-
-          // Cập nhật cảm biến
-          updateSensor('V14', 'val-temp', ' °C');
-          updateSensor('V13', 'val-soil', ' %');
-          updateSensor('V10', 'val-smoke', '');
-          updateSensor('V12', 'val-rain', '');
-          updateSensor('V15', 'val-water', '');
-          updateSensor('V11', 'val-pir', '');
-
-          updateUI();
-        }
-      } catch (err) {
-        document.getElementById('status-text').innerText = "Mất kết nối Cloud";
-        document.getElementById('status-text').style.color = "var(--danger)";
+        await fetch(`${API}/update?token=${BLYNK_TOKEN}&${pin}=${next}`);
+      } catch (e) {
+        console.error("Update error:", e);
       }
     }
 
-    async function updateSensor(pin, elementId, unit) {
-      try {
-        const res = await fetch(`${BLYNK_BASE_URL}/get?token=${BLYNK_TOKEN}&${pin}`);
-        if (res.ok) {
-          const text = await res.text();
-          const cleanText = text.replace(/"/g, '');
-          const el = document.getElementById(elementId);
-          el.innerText = cleanText + unit;
-
-          // Cảnh báo màu
-          if (pin === 'V10' && parseInt(cleanText) > 1200) {
-            el.className = "metric-val val-danger";
-          } else if (pin === 'V13' && parseInt(cleanText) < 35) {
-            el.className = "metric-val val-warn";
-          }
-        }
-      } catch(e){}
+    function setControlBtn(pin, activeClass, onText, offText) {
+      const btn = document.getElementById(`btn-${pin}`);
+      const lbl = document.getElementById(`lbl-${pin}`);
+      if (!btn || !lbl) return;
+      const isOn = state[pin] === 1;
+      const spanClass = btn.classList.contains("span-2") ? " span-2" : "";
+      btn.className = `control-btn${spanClass}${isOn ? " " + activeClass : ""}`;
+      lbl.textContent = isOn ? onText : offText;
     }
 
-    function updateUI() {
-      setBtnState('btn-light', state.V0, 'active');
-      setBtnState('btn-fan', state.V1, 'active');
-      setBtnState('btn-pump', state.V2, 'active');
-      setBtnState('btn-oxy', state.V3, 'active');
-      setBtnState('btn-roof', state.V5, 'active-warning');
-      setBtnState('btn-sec', state.V6, 'active-danger');
-      setBtnState('btn-auto', state.V7, 'active');
-      setBtnState('btn-buzzer', state.V8, 'active-danger');
+    function renderControls() {
+      setControlBtn("V0", "active", "BẬT", "TẮT");
+      setControlBtn("V1", "active", "BẬT", "TẮT");
+      setControlBtn("V2", "active", "BẬT", "TẮT");
+      setControlBtn("V3", "active", "BẬT", "TẮT");
+      setControlBtn("V5", "active-warning", "CUỘN RA", "THU VÀO");
+      setControlBtn("V6", "active-success", "TỰ ĐỘNG", "THỦ CÔNG");
+      setControlBtn("V8", "active-danger", "ĐANG KÊU", "TẮT");
     }
 
-    function setBtnState(id, isActive, activeClass) {
-      const el = document.getElementById(id);
-      if (el) {
-        if (isActive === 1) el.className = `control-btn ${activeClass}`;
-        else el.className = 'control-btn';
+    function renderSensors(data) {
+      const setTxt = (id, txt, cls = "") => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = txt;
+        el.className = "metric-val" + (cls ? " " + cls : "");
+      };
+
+      if (data.V11 !== undefined) setTxt("val-V11", `${Number(data.V11).toFixed(1)} °C`);
+      if (data.V18 !== undefined) setTxt("val-V18", `${Number(data.V18).toFixed(1)} %`);
+      if (data.V14 !== undefined) setTxt("val-V14", `${Number(data.V14).toFixed(1)} °C`);
+      if (data.V16 !== undefined) setTxt("val-V16", `${Number(data.V16).toFixed(1)} cm`);
+
+      if (data.V13 !== undefined) {
+        const soil = Math.max(0, Math.min(100, Number(data.V13) || 0));
+        setTxt("val-V13", `${soil} %`, soil < 35 ? "val-warn" : "val-safe");
+        const bar = document.getElementById("bar-V13");
+        if (bar) { bar.style.width = soil + "%"; bar.style.background = soil < 35 ? "var(--warning)" : "var(--success)"; }
+      }
+
+      if (data.V17 !== undefined) {
+        const wl = Math.max(0, Math.min(100, Number(data.V17) || 0));
+        setTxt("val-V17", `${wl} %`, wl < 20 ? "val-danger" : "val-safe");
+        const bar = document.getElementById("bar-V17");
+        if (bar) { bar.style.width = wl + "%"; bar.style.background = wl < 20 ? "var(--danger)" : "var(--primary)"; }
+      }
+
+      if (data.V10 !== undefined) {
+        const alc = String(data.V10);
+        const danger = alc.toUpperCase().includes("CO CON");
+        setTxt("val-V10", alc, danger ? "val-danger" : "val-safe");
+      }
+
+      if (data.V12 !== undefined) {
+        const rain = String(data.V12);
+        const isRain = rain.toLowerCase().includes("có mưa") || rain.toLowerCase().includes("co mua");
+        setTxt("val-V12", rain, isRain ? "val-warn" : "val-safe");
+      }
+
+      if (data.V15 !== undefined) {
+        const ws = String(data.V15);
+        const low = ws.toUpperCase().includes("CẢNH BÁO") || ws.toLowerCase().includes("cạn");
+        setTxt("val-V15", ws, low ? "val-danger" : "val-safe");
       }
     }
 
-    // Chu kỳ cập nhật dữ liệu tự động mỗi 2.5 giây
-    setInterval(pollBlynkData, 2500);
-    pollBlynkData();
+    async function pollBlynk() {
+      const badge = document.getElementById("status-badge");
+      const statusText = document.getElementById("status-text");
+      try {
+        const [connRes, dataRes] = await Promise.all([
+          fetch(`${API}/isHardwareConnected?token=${BLYNK_TOKEN}`),
+          fetch(`${API}/get?token=${BLYNK_TOKEN}&${ALL_PINS.join("&")}`)
+        ]);
+
+        if (connRes.ok) {
+          const isOnline = (await connRes.text()).trim() === "true";
+          badge.className = "status-badge " + (isOnline ? "online" : "offline");
+          statusText.textContent = isOnline ? "ESP32 Online" : "ESP32 Offline";
+        }
+
+        if (dataRes.ok) {
+          const data = await dataRes.json();
+          for (const pin of CONTROL_PINS) {
+            if (data[pin] !== undefined) state[pin] = Number(data[pin]) === 1 ? 1 : 0;
+          }
+          renderControls();
+          renderSensors(data);
+        }
+      } catch (e) {
+        badge.className = "status-badge offline";
+        statusText.textContent = "Mất kết nối Cloud";
+      }
+    }
+
+    renderControls();
+    pollBlynk();
+    setInterval(pollBlynk, 2500);
   </script>
 </body>
 </html>

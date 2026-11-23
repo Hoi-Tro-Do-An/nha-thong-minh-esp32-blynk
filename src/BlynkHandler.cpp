@@ -33,7 +33,7 @@ void updateBlynkDeviceState() {
   Blynk.virtualWrite(V1, getFanState() ? 1 : 0);
   Blynk.virtualWrite(V2, getPumpState() ? 1 : 0);
   Blynk.virtualWrite(V3, getOxyState() ? 1 : 0);
-  Blynk.virtualWrite(V5, isGateOpen() ? 1 : 0);
+  Blynk.virtualWrite(V5, isAwningOpen() ? 1 : 0);
 }
 
 void pushSensorDataToBlynk(const SensorData& data) {
@@ -75,12 +75,12 @@ BLYNK_WRITE(V3) {
   setOxy(param.asInt() == 1);
 }
 
-// V5: Cổng (0 = Đóng, 1 = Mở)
+// V5: Mái che L298N (0 = Thu vào, 1 = Mở ra / Cuộn ra)
 BLYNK_WRITE(V5) {
   if (param.asInt() == 1) {
-    openGate();
+    openAwning();
   } else {
-    closeGate();
+    closeAwning();
   }
 }
 

@@ -17,11 +17,11 @@ bool getFanState();
 bool getPumpState();
 bool getOxyState();
 
-// Điều khiển cổng (động cơ DC)
-void openGate();
-void closeGate();
-void stopGate();
-bool isGateOpen();
+// Điều khiển mái che (Driver cầu H L298N)
+void openAwning();
+void closeAwning();
+void stopAwning();
+bool isAwningOpen();
 
 // Điều khiển Buzzer
 void setBuzzerManual(bool state);

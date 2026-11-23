@@ -3,7 +3,7 @@
  * Kiến trúc Modular:
  *  - Config.h:        Chân cắm, WiFi, Blynk credentials, Ngưỡng tham số
  *  - Sensors.h/.cpp:   Đọc cảm biến (Mưa, Đất, DS18B20, DHT22, MQ-3, Siêu âm)
- *  - Actuators.h/.cpp: Điều khiển 4 Relay, động cơ cổng, Buzzer
+ *  - Actuators.h/.cpp: Điều khiển 4 Relay, động cơ mái che (L298N), Buzzer
  *  - Automation.h/.cpp: Logic tự động hóa (tưới cây, cảnh báo gas, cạn nước)
  *  - BlynkHandler.h/.cpp: Đồng bộ & nhận lệnh từ Blynk IoT Cloud
  **********************************************************************************/
@@ -61,6 +61,6 @@ void setup() {
 }
 
 void loop() {
-  updateActuators();   // tự dừng động cơ cổng khi hết hành trình
+  updateActuators();   // tự dừng động cơ mái che khi hết hành trình
   runBlynk();
 }
