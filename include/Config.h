@@ -1,0 +1,63 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+#include <Arduino.h>
+
+// ==========================================
+// 1. CẤU HÌNH BLYNK IOT CREDENTIALS
+// ==========================================
+#define BLYNK_TEMPLATE_ID   "TMPL6Q4JxeNQu"
+#define BLYNK_TEMPLATE_NAME "Nha thong minh"
+#define BLYNK_AUTH_TOKEN    "mnM5QXUVcOnD5jTrAOwNQsBAfWchEWiJ"
+
+// Thông tin mạng WiFi
+#define WIFI_SSID           "YOUR_WIFI_SSID"
+#define WIFI_PASS           "YOUR_WIFI_PASSWORD"
+
+// ==========================================
+// 2. SƠ ĐỒ CHÂN PHẦN CỨNG
+// ==========================================
+// Khối cảm biến (Đầu vào)
+#define PIN_RAIN            33  // Cảm biến mưa - AO (ADC1, dùng chung WiFi OK)
+#define PIN_TRIG            26  // HC-SR04 Trig (đo mực nước bể)
+#define PIN_ECHO            27  // HC-SR04 Echo
+#define PIN_SOIL            32  // Cảm biến độ ẩm đất - AO
+#define PIN_DS18B20         25  // Nhiệt độ nước DS18B20 (OneWire, trở 4.7k)
+#define PIN_DHT              4  // DHT22 nhiệt độ + độ ẩm không khí (trở 10k)
+#define PIN_MQ3             35  // MQ-3 chân DO (digital 0/1) - hơi cồn
+
+#define DHT_TYPE        DHT22   // Đổi thành DHT11 nếu dùng DHT11
+
+// Khối cơ cấu chấp hành (Đầu ra) - 4 kênh relay
+#define PIN_RELAY_LIGHT      5  // Relay 1 - Đèn chiếu sáng
+#define PIN_RELAY_FAN       18  // Relay 2 - Quạt thông gió
+#define PIN_RELAY_PUMP      19  // Relay 3 - Bơm tưới cây
+#define PIN_RELAY_OXY       21  // Relay 4 - Máy sục khí
+
+// Động cơ DC mở/đóng cổng
+#define PIN_GATE_OPEN       15  // Động cơ quay mở cổng (strapping pin)
+#define PIN_GATE_CLOSE      12  // Động cơ quay đóng cổng (strapping pin)
+#define GATE_RUN_MS       5000UL // Thời gian chạy hết hành trình (chỉnh theo cổng thực)
+
+#define PIN_BUZZER          16  // Buzzer cảnh báo
+
+// Relay 5V Active LOW: LOW = BẬT, HIGH = TẮT
+#define RELAY_ON            LOW
+#define RELAY_OFF           HIGH
+
+// ==========================================
+// 3. NGƯỠNG CÀI ĐẶT THAM SỐ
+// ==========================================
+#define RAIN_THRESHOLD      2000  // raw mưa < ngưỡng -> có mưa
+
+#define SOIL_DRY_THRESHOLD    35  // Độ ẩm đất dưới 35% -> bật tưới
+#define SOIL_WET_THRESHOLD    70  // Độ ẩm đất trên 70%  -> tắt tưới
+
+// Mực nước bể: khoảng cách từ cảm biến xuống đáy bể (cm)
+#define TANK_DEPTH_CM        100
+#define WATER_LOW_PERCENT     20  // Dưới 20% -> cảnh báo cạn
+
+// Chu kỳ đọc cảm biến (ms) - DHT22 cần >= 2000ms giữa 2 lần đọc
+#define SENSOR_READ_INTERVAL  2000L
+
+#endif // CONFIG_H

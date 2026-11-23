@@ -1,0 +1,66 @@
+/**********************************************************************************
+ * DỰ ÁN NHÀ THÔNG MINH ĐA NĂNG DÙNG 1 ESP32 & BLYNK IOT
+ * Kiến trúc Modular:
+ *  - Config.h:        Chân cắm, WiFi, Blynk credentials, Ngưỡng tham số
+ *  - Sensors.h/.cpp:   Đọc cảm biến (Mưa, Đất, DS18B20, DHT22, MQ-3, Siêu âm)
+ *  - Actuators.h/.cpp: Điều khiển 4 Relay, động cơ cổng, Buzzer
+ *  - Automation.h/.cpp: Logic tự động hóa (tưới cây, cảnh báo gas, cạn nước)
+ *  - BlynkHandler.h/.cpp: Đồng bộ & nhận lệnh từ Blynk IoT Cloud
+ **********************************************************************************/
+
+#include <Arduino.h>
+#include "Config.h"
+#include "Sensors.h"
+#include "Actuators.h"
+#include "Automation.h"
+#include "BlynkHandler.h"
+
+// Hàm chu kỳ: đọc cảm biến, xử lý tự động hóa, gửi dữ liệu lên Blynk
+void onTimerTick() {
+  // 1. Đọc dữ liệu từ tất cả cảm biến
+  SensorData data = readAllSensors();
+
+  // 2. Xử lý kịch bản tự động hóa và cảnh báo sự cố
+  processAutomation(data);
+
+  // 3. Đẩy thông số lên giao diện Blynk IoT
+  pushSensorDataToBlynk(data);
+
+  // 4. In debug ra Serial Monitor
+  Serial.printf("[MONITOR] Mua: %4d (%s) | Dat: %2d%% | Nuoc: %.1f*C | KK: %.1f*C %.1f%% | Muc nuoc: %d%% (%.1fcm) | Con: %s\n",
+                data.rainValue,
+                data.isRaining ? "MUA" : "TANH",
+                data.soilMoisturePercent,
+                data.waterTemp,
+                data.airTemp,
+                data.airHumidity,
+                data.waterLevelPercent,
+                data.waterDistanceCm,
+                data.alcoholDetected ? "CO" : "KHONG");
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(500);
+  Serial.println("\n=======================================================");
+  Serial.println("  KHOI DONG HE THONG NHA THONG MINH ESP32 (MODULAR)   ");
+  Serial.println("=======================================================");
+
+  // Khởi tạo các module phần cứng & logic
+  initActuators();
+  initSensors();
+  initAutomation();
+
+  // Khởi tạo kết nối mạng và Blynk Cloud
+  initBlynk();
+
+  // Đăng ký timer chu kỳ đọc cảm biến
+  attachTimer(SENSOR_READ_INTERVAL, onTimerTick);
+
+  Serial.println("[SYSTEM] He thong da san sang!");
+}
+
+void loop() {
+  updateActuators();   // tự dừng động cơ cổng khi hết hành trình
+  runBlynk();
+}

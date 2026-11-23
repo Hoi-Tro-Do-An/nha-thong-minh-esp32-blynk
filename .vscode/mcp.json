@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "blynk-mcp": {
+      "type": "http",
+      "url": "https://blynk.cloud/mcp"
+    }
+  }
+}
