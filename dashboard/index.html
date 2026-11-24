@@ -196,6 +196,10 @@
         <div class="metric-info"><i class="fa-solid fa-wine-bottle"></i><span>Cảm biến hơi cồn (MQ-3)</span></div>
         <div class="metric-val" id="val-V10">--</div>
       </div>
+      <div class="metric-row">
+        <div class="metric-info"><i class="fa-solid fa-person-walking"></i><span>Cảm biến chuyển động (PIR)</span></div>
+        <div class="metric-val" id="val-V19">--</div>
+      </div>
     </div>
 
     <!-- Cảm Biến Nước & Đất -->
@@ -238,7 +242,7 @@
     const BLYNK_TOKEN = "mnM5QXUVcOnD5jTrAOwNQsBAfWchEWiJ";
     const API = "https://blynk.cloud/external/api";
     const CONTROL_PINS = ["V0", "V1", "V2", "V3", "V5", "V6", "V8"];
-    const ALL_PINS = ["V0","V1","V2","V3","V5","V6","V8","V10","V11","V12","V13","V14","V15","V16","V17","V18"];
+    const ALL_PINS = ["V0","V1","V2","V3","V5","V6","V8","V10","V11","V12","V13","V14","V15","V16","V17","V18","V19"];
 
     const state = { V0: 0, V1: 0, V2: 0, V3: 0, V5: 0, V6: 1, V8: 0 };
 
@@ -316,6 +320,12 @@
         const ws = String(data.V15);
         const low = ws.toUpperCase().includes("CẢNH BÁO") || ws.toLowerCase().includes("cạn");
         setTxt("val-V15", ws, low ? "val-danger" : "val-safe");
+      }
+
+      if (data.V19 !== undefined) {
+        const pir = String(data.V19);
+        const motion = pir.toLowerCase().includes("có chuyển động") || pir.toLowerCase().includes("co chuyen dong") || pir === "1";
+        setTxt("val-V19", pir, motion ? "val-warn" : "val-safe");
       }
     }
 

@@ -23,6 +23,9 @@ struct SensorData {
 
   // MQ-3 (hơi cồn)
   bool  alcoholDetected;      // true nếu DO = LOW (vượt ngưỡng)
+
+  // PIR (phát hiện chuyển động)
+  bool  motionDetected;       // true nếu OUT = HIGH (có chuyển động)
 };
 
 void initSensors();

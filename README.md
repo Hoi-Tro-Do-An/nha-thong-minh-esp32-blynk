@@ -13,6 +13,7 @@ Dự án nhà thông minh đa năng điều khiển và giám sát từ xa qua B
   - Nhiệt độ nước DS18B20 (D25)
   - Nhiệt độ & độ ẩm không khí DHT22/DHT11 (D4)
   - Cảnh báo nồng độ cồn / khí gas MQ-3 (D35 - DO)
+  - Cảm biến phát hiện chuyển động PIR (D34 - OUT)
 - **Cơ cấu chấp hành & Tự động hóa:**
   - 4 Kênh Relay điều khiển: Đèn chiếu sáng (D5), Quạt thông gió (D18), Máy bơm tưới cây (D19), Máy sục khí tạo oxy (D21).
   - Điều khiển động cơ cổng (D15 mở cổng, D12 đóng cổng) tự ngắt hành trình sau 5 giây.
@@ -33,6 +34,7 @@ Dự án nhà thông minh đa năng điều khiển và giám sát từ xa qua B
 | **DS18B20 (Nhiệt độ nước)** | D25 | OneWire (kèm trở kéo 4.7k lên 3.3V) |
 | **DHT22 / DHT11 (KK)** | D4 | Data pin |
 | **MQ-3 (Khí gas/cồn)** | D35 | Chân DO (LOW = vượt ngưỡng) |
+| **PIR (Chuyển động)** | D34 | Chân OUT (HIGH = có chuyển động) |
 | **Relay 1 (Đèn)** | D5 | Kích mức THẤP (Active LOW) |
 | **Relay 2 (Quạt)** | D18 | Kích mức THẤP (Active LOW) |
 | **Relay 3 (Bơm)** | D19 | Kích mức THẤP (Active LOW) |
@@ -63,6 +65,7 @@ Dự án nhà thông minh đa năng điều khiển và giám sát từ xa qua B
 | **V16** | Khoảng cách mặt nước | Double | Đơn vị: cm |
 | **V17** | Mực nước bể | Integer | Đơn vị: % |
 | **V18** | Độ ẩm không khí | Double | Đơn vị: % |
+| **V19** | Phát hiện chuyển động (PIR) | String | "Có chuyển động" / "Không có người" |
 
 ---
 

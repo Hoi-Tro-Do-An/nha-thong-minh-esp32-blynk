@@ -2,7 +2,7 @@
  * DỰ ÁN NHÀ THÔNG MINH ĐA NĂNG DÙNG 1 ESP32 & BLYNK IOT
  * Kiến trúc Modular:
  *  - Config.h:        Chân cắm, WiFi, Blynk credentials, Ngưỡng tham số
- *  - Sensors.h/.cpp:   Đọc cảm biến (Mưa, Đất, DS18B20, DHT22, MQ-3, Siêu âm)
+ *  - Sensors.h/.cpp:   Đọc cảm biến (Mưa, Đất, DS18B20, DHT22, MQ-3, Siêu âm, PIR)
  *  - Actuators.h/.cpp: Điều khiển 4 Relay, động cơ mái che (L298N), Buzzer
  *  - Automation.h/.cpp: Logic tự động hóa (tưới cây, cảnh báo gas, cạn nước)
  *  - BlynkHandler.h/.cpp: Đồng bộ & nhận lệnh từ Blynk IoT Cloud
@@ -27,7 +27,7 @@ void onTimerTick() {
   pushSensorDataToBlynk(data);
 
   // 4. In debug ra Serial Monitor
-  Serial.printf("[MONITOR] Mua: %4d (%s) | Dat: %2d%% | Nuoc: %.1f*C | KK: %.1f*C %.1f%% | Muc nuoc: %d%% (%.1fcm) | Con: %s\n",
+  Serial.printf("[MONITOR] Mua: %4d (%s) | Dat: %2d%% | Nuoc: %.1f*C | KK: %.1f*C %.1f%% | Muc nuoc: %d%% (%.1fcm) | Con: %s | PIR: %s\n",
                 data.rainValue,
                 data.isRaining ? "MUA" : "TANH",
                 data.soilMoisturePercent,
@@ -36,7 +36,8 @@ void onTimerTick() {
                 data.airHumidity,
                 data.waterLevelPercent,
                 data.waterDistanceCm,
-                data.alcoholDetected ? "CO" : "KHONG");
+                data.alcoholDetected ? "CO" : "KHONG",
+                data.motionDetected ? "CO CHUYEN DONG" : "KHONG");
 }
 
 void setup() {

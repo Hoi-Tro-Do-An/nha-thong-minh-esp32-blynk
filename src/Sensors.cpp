@@ -61,6 +61,7 @@ static float readDistanceCm() {
 
 void initSensors() {
   pinMode(PIN_MQ3, INPUT);
+  pinMode(PIN_PIR, INPUT);
   pinMode(PIN_RAIN, INPUT);
   pinMode(PIN_SOIL, INPUT);
   pinMode(PIN_TRIG, OUTPUT);
@@ -110,6 +111,9 @@ SensorData readAllSensors() {
 
   // 6. MQ-3 chân DO: LOW = vượt ngưỡng
   currentData.alcoholDetected = (digitalRead(PIN_MQ3) == LOW);
+
+  // 7. PIR chuyển động: HIGH = có chuyển động
+  currentData.motionDetected = (digitalRead(PIN_PIR) == HIGH);
 
   return currentData;
 }

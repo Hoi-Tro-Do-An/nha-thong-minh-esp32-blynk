@@ -44,6 +44,7 @@
 #define PIN_DS18B20         25  // Nhiệt độ nước DS18B20 (OneWire, trở 4.7k)
 #define PIN_DHT              4  // DHT22 nhiệt độ + độ ẩm không khí (trở 10k)
 #define PIN_MQ3             35  // MQ-3 chân DO (digital 0/1) - hơi cồn
+#define PIN_PIR             34  // Cảm biến chuyển động PIR (HC-SR501: HIGH = có chuyển động)
 
 #define DHT_TYPE        DHT22   // Đổi thành DHT11 nếu dùng DHT11
 
@@ -93,6 +94,7 @@ struct SensorData {
   int   waterLevelPercent;    // 0 - 100%
   bool  isWaterLow;           // true nếu mực nước thấp
   bool  alcoholDetected;      // true nếu DO = LOW (vượt ngưỡng)
+  bool  motionDetected;       // true nếu OUT = HIGH (có chuyển động)
 };
 
 OneWire oneWire(PIN_DS18B20);
@@ -263,6 +265,7 @@ float readDistanceCm() {
 
 void initSensors() {
   pinMode(PIN_MQ3, INPUT);
+  pinMode(PIN_PIR, INPUT);
   pinMode(PIN_RAIN, INPUT);
   pinMode(PIN_SOIL, INPUT);
   pinMode(PIN_TRIG, OUTPUT);
@@ -312,6 +315,9 @@ SensorData readAllSensors() {
   // 6. MQ-3 chân DO: LOW = vượt ngưỡng
   currentData.alcoholDetected = (digitalRead(PIN_MQ3) == LOW);
 
+  // 7. PIR chuyển động: HIGH = có chuyển động
+  currentData.motionDetected = (digitalRead(PIN_PIR) == HIGH);
+
   return currentData;
 }
 
@@ -336,6 +342,7 @@ void pushSensorDataToBlynk(const SensorData& data) {
   Blynk.virtualWrite(V16, data.waterDistanceCm);
   Blynk.virtualWrite(V17, data.waterLevelPercent);
   Blynk.virtualWrite(V18, data.airHumidity);
+  Blynk.virtualWrite(V19, data.motionDetected ? "Có chuyển động" : "Không có người");
 }
 
 // ==========================================
@@ -418,7 +425,7 @@ void onTimerTick() {
   processAutomation(data);
   pushSensorDataToBlynk(data);
 
-  Serial.printf("[MONITOR] Mua: %4d (%s) | Dat: %2d%% | Nuoc: %.1f*C | KK: %.1f*C %.1f%% | Muc nuoc: %d%% (%.1fcm) | Con: %s\n",
+  Serial.printf("[MONITOR] Mua: %4d (%s) | Dat: %2d%% | Nuoc: %.1f*C | KK: %.1f*C %.1f%% | Muc nuoc: %d%% (%.1fcm) | Con: %s | PIR: %s\n",
                 data.rainValue,
                 data.isRaining ? "MUA" : "TANH",
                 data.soilMoisturePercent,
@@ -427,7 +434,8 @@ void onTimerTick() {
                 data.airHumidity,
                 data.waterLevelPercent,
                 data.waterDistanceCm,
-                data.alcoholDetected ? "CO" : "KHONG");
+                data.alcoholDetected ? "CO" : "KHONG",
+                data.motionDetected ? "CO CHUYEN DONG" : "KHONG");
 }
 
 void setup() {

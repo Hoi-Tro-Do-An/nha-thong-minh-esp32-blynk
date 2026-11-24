@@ -25,6 +25,7 @@
 #define PIN_DS18B20         25  // Nhiệt độ nước DS18B20 (OneWire, trở 4.7k)
 #define PIN_DHT              4  // DHT22 nhiệt độ + độ ẩm không khí (trở 10k)
 #define PIN_MQ3             35  // MQ-3 chân DO (digital 0/1) - hơi cồn
+#define PIN_PIR             34  // Cảm biến chuyển động PIR (HC-SR501: HIGH = có chuyển động)
 
 #define DHT_TYPE        DHT22   // Đổi thành DHT11 nếu dùng DHT11
 

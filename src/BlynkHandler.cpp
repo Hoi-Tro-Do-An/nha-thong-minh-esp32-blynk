@@ -49,6 +49,7 @@ void pushSensorDataToBlynk(const SensorData& data) {
   Blynk.virtualWrite(V16, data.waterDistanceCm);                             // Siêu âm (cm)
   Blynk.virtualWrite(V17, data.waterLevelPercent);                           // Mực nước (%)
   Blynk.virtualWrite(V18, data.airHumidity);                                 // DHT22 độ ẩm
+  Blynk.virtualWrite(V19, data.motionDetected ? "Có chuyển động" : "Không có người"); // PIR
 }
 
 // ==========================================

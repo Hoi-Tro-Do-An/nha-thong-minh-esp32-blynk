@@ -6,6 +6,7 @@
  *  - D25 : DS18B20 nhiệt độ nước (OneWire)
  *  - D4  : DHT22 / DHT11 (tự dò)
  *  - D35 : MQ-3 chân DO (digital) - AO không dùng
+ *  - D34 : Cảm biến chuyển động PIR (HC-SR501: HIGH = có chuyển động)
  *  - D5 / D18 / D19 / D21 : 4 Relay (IN1..IN4)
  *  - D15 / D12 : Động cơ (2 chân điều hướng)
  *
@@ -37,6 +38,7 @@
 #define PIN_DS18B20     25   // DS18B20 nhiệt độ nước (cần trở 4.7k DATA->3V3)
 #define PIN_DHT         4    // DHT DATA (chân 2 chiều, bắt buộc)
 #define PIN_MQ          35   // MQ-3 chân DO (digital, 0/1)
+#define PIN_PIR         34   // Cảm biến chuyển động PIR (HIGH = có chuyển động)
 
 // ----- CƠ CẤU CHẤP HÀNH -----
 // 4 relay (module thường active LOW: LOW = BAT)
@@ -177,8 +179,8 @@ void diagnoseAnalogPin(const char *name, int pin, bool saturationIsNormal) {
 // Cứu cánh khi nghi cắm nhầm chân: rút dây AO ra cắm thử từng chân, xem số nào đổi.
 void scanAdcPins() {
   // Chỉ quét chân ADC THẬT SỰ TRỐNG.
-  // Đã dùng: 32(dat) 33(mua) 35(MQ-3) 25(DS18B20) 4(DHT) 26/27(sieu am)
-  const int adc1[] = {34, 36, 39};   // ADC1: dùng chung WiFi OK
+  // Đã dùng: 32(dat) 33(mua) 34(PIR) 35(MQ-3) 25(DS18B20) 4(DHT) 26/27(sieu am)
+  const int adc1[] = {36, 39};       // ADC1: dùng chung WiFi OK
   const int adc2[] = {14};           // ADC2: chỉ đọc được khi TẮT WiFi
 
   Serial.println("[QUET ADC1 - dung duoc voi WiFi]");
@@ -357,6 +359,7 @@ void setup() {
   pinMode(PIN_RAIN, INPUT);
   pinMode(PIN_SOIL, INPUT);
   pinMode(PIN_MQ, INPUT);
+  pinMode(PIN_PIR, INPUT);
   analogSetAttenuation(ADC_11db);
   analogReadResolution(12);
 
@@ -379,7 +382,7 @@ void setup() {
   Serial.println("        TEST CAM BIEN - NHA THONG MINH ESP32           ");
   Serial.println("=======================================================");
   Serial.println("D33=Mua | D26=Trig D27=Echo | D32=Dat | D25=DS18B20");
-  Serial.println("D4=DHT | D35=MQ-3(DO) | Relay D5/D18/D19/D21 | Motor D15/D12");
+  Serial.println("D4=DHT | D35=MQ-3(DO) | D34=PIR | Relay D5/D18/D19/D21 | Motor D15/D12");
   Serial.println();
 
   // Cảnh báo strapping pin: D12 LOW lúc boot = flash voltage 1.8V -> treo board
@@ -402,6 +405,15 @@ void setup() {
     int d = digitalRead(PIN_MQ);
     Serial.printf("  MQ-3 D35   : DO = %d (%s)\n", d,
                   d == HIGH ? "chua vuot nguong" : "DANG VUOT NGUONG (co con)");
+  }
+
+  // PIR: OUT = HIGH khi phát hiện chuyển động
+  {
+    pinMode(PIN_PIR, INPUT);
+    delay(20);
+    int p = digitalRead(PIN_PIR);
+    Serial.printf("  PIR  D34   : OUT = %d (%s)\n", p,
+                  p == HIGH ? "CO CHUYEN DONG" : "khong co chuyen dong");
   }
 
   // DS18B20: in số lượng cảm biến tìm thấy trên bus OneWire
@@ -465,6 +477,9 @@ void loop() {
   // ---------- 6. MQ-3 (chân DO: chỉ 0/1) ----------
   int mqDigital = digitalRead(PIN_MQ);
 
+  // ---------- 7. PIR (chân OUT: HIGH = có chuyển động) ----------
+  int pirDigital = digitalRead(PIN_PIR);
+
   // ---------- In kết quả ----------
   Serial.println("----------------- DOC CAM BIEN -----------------");
 
@@ -497,6 +512,10 @@ void loop() {
   Serial.printf("MQ-3    (D35) : DO = %d | %s\n",
                 mqDigital,
                 mqDigital == HIGH ? "chua vuot nguong" : ">>> VUOT NGUONG (co con) <<<");
+
+  Serial.printf("PIR     (D34) : OUT = %d | %s\n",
+                pirDigital,
+                pirDigital == HIGH ? ">>> CO CHUYEN DONG <<<" : "khong co chuyen dong");
 
   Serial.printf("Relay (D5/D18/D19/D21): %d %d %d %d | Motor D15/D12: %s\n",
                 relayState[0], relayState[1], relayState[2], relayState[3],

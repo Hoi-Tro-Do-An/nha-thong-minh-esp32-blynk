@@ -2,7 +2,7 @@
 
 Thư mục này chứa 2 sketch độc lập đã đóng gói chuẩn cấu trúc **Arduino IDE** (tên thư mục trùng tên file `.ino`):
 
-1. **`nhathongminh/nhathongminh.ino`** — Bản chính đầy đủ gộp gọn trong **1 file duy nhất** (Blynk IoT + Tự động hóa + 4 Relay + Cổng + Buzzer + 6 cảm biến).
+1. **`nhathongminh/nhathongminh.ino`** — Bản chính đầy đủ gộp gọn trong **1 file duy nhất** (Blynk IoT + Tự động hóa + 4 Relay + Cổng + Buzzer + 7 cảm biến).
 2. **`test_sensors/test_sensors.ino`** — Bản test phần cứng độc lập (đọc từng cảm biến, chẩn đoán dây lơ lửng, test 4 relay & động cơ qua Serial Monitor).
 
 ---
