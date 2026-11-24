@@ -1,5 +1,6 @@
 #include "Actuators.h"
 #include "Config.h"
+#include "Settings.h"
 #include <Preferences.h>
 #include <math.h>
 
@@ -56,17 +57,18 @@ static void updateAwningPositionNow() {
     return;
   }
 
+  const SystemSettings& cfg = getSettings();
   if (awningDir == AWNING_OPENING) {
-    float step = (AWNING_FULL_OPEN_MS > 0)
-                   ? ((float)dt * 100.0f / (float)AWNING_FULL_OPEN_MS)
+    float step = (cfg.awningOpenMs > 0)
+                   ? ((float)dt * 100.0f / (float)cfg.awningOpenMs)
                    : 100.0f;
     awningPosition += step;
     if (awningPosition > 100.0f) {
       awningPosition = 100.0f;
     }
   } else if (awningDir == AWNING_CLOSING) {
-    float step = (AWNING_FULL_CLOSE_MS > 0)
-                   ? ((float)dt * 100.0f / (float)AWNING_FULL_CLOSE_MS)
+    float step = (cfg.awningCloseMs > 0)
+                   ? ((float)dt * 100.0f / (float)cfg.awningCloseMs)
                    : 100.0f;
     awningPosition -= step;
     if (awningPosition < 0.0f) {

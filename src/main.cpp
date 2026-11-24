@@ -10,6 +10,7 @@
 
 #include <Arduino.h>
 #include "Config.h"
+#include "Settings.h"
 #include "Sensors.h"
 #include "Actuators.h"
 #include "Automation.h"
@@ -48,7 +49,8 @@ void setup() {
   Serial.println("  KHOI DONG HE THONG NHA THONG MINH ESP32 (MODULAR)   ");
   Serial.println("=======================================================");
 
-  // Khởi tạo các module phần cứng & logic
+  // Khởi tạo các module phần cứng & logic (nạp Settings từ Flash đầu tiên)
+  initSettings();
   initActuators();
   initSensors();
   initAutomation();

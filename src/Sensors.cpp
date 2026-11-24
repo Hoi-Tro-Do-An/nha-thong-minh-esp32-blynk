@@ -1,5 +1,6 @@
 #include "Sensors.h"
 #include "Config.h"
+#include "Settings.h"
 #include <OneWire.h>
 #include <DallasTemperature.h>
 #include <DHT.h>
@@ -90,9 +91,11 @@ SensorData readAllSensors() {
   if (!isnan(tAir)) currentData.airTemp = tAir;
   if (!isnan(hAir)) currentData.airHumidity = hAir;
 
+  const SystemSettings& cfg = getSettings();
+
   // 3. Cảm biến mưa
   currentData.rainValue = readAnalogAvg(PIN_RAIN);
-  currentData.isRaining = (currentData.rainValue < RAIN_THRESHOLD);
+  currentData.isRaining = (currentData.rainValue < cfg.rainThreshold);
 
   // 4. Độ ẩm đất (điện dung)
   int rawSoil = readAnalogAvg(PIN_SOIL);
@@ -104,9 +107,9 @@ SensorData readAllSensors() {
   if (dist > 0) {
     currentData.waterDistanceCm = dist;
     // Cảm biến đặt trên miệng bể: nước càng đầy thì khoảng cách càng nhỏ
-    int level = map((int)dist, TANK_DEPTH_CM, 0, 0, 100);
+    int level = map((int)dist, cfg.tankDepthCm, 0, 0, 100);
     currentData.waterLevelPercent = constrain(level, 0, 100);
-    currentData.isWaterLow = (currentData.waterLevelPercent < WATER_LOW_PERCENT);
+    currentData.isWaterLow = (currentData.waterLevelPercent < cfg.waterLowPercent);
   }
 
   // 6. MQ-3 chân DO: LOW = vượt ngưỡng

@@ -1,6 +1,7 @@
 #include "Automation.h"
 #include "Actuators.h"
 #include "Config.h"
+#include "Settings.h"
 #include "BlynkHandler.h"
 
 static bool autoMode = true;
@@ -66,12 +67,14 @@ void processAutomation(const SensorData& data) {
       }
     }
 
+    const SystemSettings& cfg = getSettings();
+
     // B. Bơm tưới cây theo độ ẩm đất
-    if (data.soilMoisturePercent < SOIL_DRY_THRESHOLD && !getPumpState()) {
+    if (data.soilMoisturePercent < cfg.soilDryThreshold && !getPumpState()) {
       Serial.println("[AUTO] Dat kho -> Bat bom tuoi cay!");
       setPump(true);
       updateBlynkDeviceState();
-    } else if (data.soilMoisturePercent > SOIL_WET_THRESHOLD && getPumpState()) {
+    } else if (data.soilMoisturePercent > cfg.soilWetThreshold && getPumpState()) {
       Serial.println("[AUTO] Dat du am -> Tat bom tuoi cay!");
       setPump(false);
       updateBlynkDeviceState();
@@ -79,11 +82,11 @@ void processAutomation(const SensorData& data) {
 
     // C. Quạt thông gió theo nhiệt độ không khí DHT22 (chỉ tắt khi không có cảnh báo cồn)
     if (!isnan(data.airTemp)) {
-      if (data.airTemp > AIR_TEMP_HIGH && !getFanState()) {
+      if (data.airTemp > cfg.airTempHigh && !getFanState()) {
         Serial.println("[AUTO] Nhiet do khong khi cao -> Bat quat!");
         setFan(true);
         updateBlynkDeviceState();
-      } else if (!data.alcoholDetected && data.airTemp < AIR_TEMP_LOW && getFanState()) {
+      } else if (!data.alcoholDetected && data.airTemp < cfg.airTempLow && getFanState()) {
         Serial.println("[AUTO] Nhiet do khong khi mat -> Tat quat!");
         setFan(false);
         updateBlynkDeviceState();
@@ -91,11 +94,11 @@ void processAutomation(const SensorData& data) {
     }
 
     // D. Sục khí theo nhiệt độ nước DS18B20
-    if (data.waterTemp > WATER_TEMP_HIGH && !getOxyState()) {
+    if (data.waterTemp > cfg.waterTempHigh && !getOxyState()) {
       Serial.println("[AUTO] Nuoc am -> Bat may suc khi!");
       setOxy(true);
       updateBlynkDeviceState();
-    } else if (data.waterTemp > -100.0f && data.waterTemp < WATER_TEMP_LOW && getOxyState()) {
+    } else if (data.waterTemp > -100.0f && data.waterTemp < cfg.waterTempLow && getOxyState()) {
       Serial.println("[AUTO] Nuoc mat -> Tat may suc khi!");
       setOxy(false);
       updateBlynkDeviceState();

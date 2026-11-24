@@ -1,5 +1,6 @@
 #include "Config.h" // Định nghĩa BLYNK_TEMPLATE_ID và BLYNK_TEMPLATE_NAME trước khi include Blynk
 #include "BlynkHandler.h"
+#include "Settings.h"
 #include "Actuators.h"
 #include "Automation.h"
 
@@ -9,6 +10,7 @@
 #include <BlynkSimpleEsp32.h>
 
 static BlynkTimer blynkTimer;
+static bool       syncRequested = false;
 
 char auth[] = BLYNK_AUTH_TOKEN;
 char ssid[] = WIFI_SSID;
@@ -27,13 +29,9 @@ void initBlynk() {
   Blynk.begin(auth, ssid, pass);
 }
 
-void runBlynk() {
-  Blynk.run();
-  blynkTimer.run();
-}
-
-void attachTimer(unsigned long intervalMs, TimerCallback callback) {
-  blynkTimer.setInterval(intervalMs, callback);
+void pushSettingsToBlynk() {
+  if (!Blynk.connected()) return;
+  Blynk.virtualWrite(V20, settingsToJson());
 }
 
 void updateBlynkAwningState() {
@@ -44,11 +42,13 @@ void updateBlynkAwningState() {
 }
 
 void updateBlynkDeviceState() {
+  if (!Blynk.connected()) return;
   Blynk.virtualWrite(V0, getLightState() ? 1 : 0);
   Blynk.virtualWrite(V1, getFanState() ? 1 : 0);
   Blynk.virtualWrite(V2, getPumpState() ? 1 : 0);
   Blynk.virtualWrite(V3, getOxyState() ? 1 : 0);
   Blynk.virtualWrite(V5, isAwningOpen() ? 1 : 0);
+  Blynk.virtualWrite(V6, isAutoMode() ? 1 : 0);
   Blynk.virtualWrite(V7, getAwningPercent());
 }
 
@@ -69,6 +69,27 @@ void pushSensorDataToBlynk(const SensorData& data) {
 
   // Đồng bộ kèm % mái che hiện tại
   Blynk.virtualWrite(V7, getAwningPercent());
+}
+
+void runBlynk() {
+  Blynk.run();
+  blynkTimer.run();
+
+  // Xử lý lệnh hỏi trạng thái & thông số hiện tại từ Web (V21 = 1)
+  if (syncRequested && Blynk.connected()) {
+    syncRequested = false;
+    Serial.println("[BLYNK] Nhan yeu cau dong bo (V21) -> Doc cam bien & gui toan bo trang thai...");
+    SensorData data = readAllSensors();
+    processAutomation(data);
+    updateBlynkDeviceState();
+    pushSettingsToBlynk();
+    pushSensorDataToBlynk(data);
+    Blynk.virtualWrite(V21, 0);
+  }
+}
+
+void attachTimer(unsigned long intervalMs, TimerCallback callback) {
+  blynkTimer.setInterval(intervalMs, callback);
 }
 
 // ==========================================
@@ -127,12 +148,33 @@ BLYNK_WRITE(V8) {
   setBuzzerManual(param.asInt() == 1);
 }
 
+// V20: Nhận chuỗi JSON cài đặt ngưỡng từ Web -> kiểm tra & lưu Flash
+BLYNK_WRITE(V20) {
+  const char* raw = param.asStr();
+  if (applySettingsFromJson(raw)) {
+    pushSettingsToBlynk();
+    syncRequested = true; // Đọc lại cảm biến & áp dụng ngưỡng mới ngay lập tức
+  } else {
+    Serial.println("[SETTINGS] JSON khong hop le, giu nguyen cau hinh Flash.");
+    pushSettingsToBlynk();
+  }
+}
+
+// V21: Lệnh từ Web yêu cầu ESP32 gửi ngay toàn bộ trạng thái, cảm biến & cài đặt
+BLYNK_WRITE(V21) {
+  if (param.asInt() == 1) {
+    syncRequested = true;
+  }
+}
+
 // Khi ESP32 kết nối thành công:
 // - Đồng bộ các relay & chế độ từ Blynk Cloud
-// - KHÔNG sync V4/V5/V7 để tránh mái che tự chạy lại sau mất điện;
-//   thay vào đó đẩy % mái che đã khôi phục từ Flash lên Blynk/Web!
+// - KHÔNG sync V4/V5/V7/V20 để giữ nguyên % mái che & ngưỡng cài đặt trong Flash;
+//   thay vào đó đẩy dữ liệu từ Flash lên Blynk/Web!
 BLYNK_CONNECTED() {
   Serial.println("[BLYNK] Ket noi thanh cong! Dong bo trang thai...");
   Blynk.syncVirtual(V0, V1, V2, V3, V6, V8);
   updateBlynkAwningState();
+  pushSettingsToBlynk();
+  Blynk.virtualWrite(V21, 0);
 }

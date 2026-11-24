@@ -11,5 +11,6 @@ void attachTimer(unsigned long intervalMs, TimerCallback callback);
 void pushSensorDataToBlynk(const SensorData& data);
 void updateBlynkDeviceState();
 void updateBlynkAwningState();
+void pushSettingsToBlynk();
 
 #endif // BLYNK_HANDLER_H
