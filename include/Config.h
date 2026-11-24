@@ -11,8 +11,8 @@
 #define BLYNK_AUTH_TOKEN    "mnM5QXUVcOnD5jTrAOwNQsBAfWchEWiJ"
 
 // Thông tin mạng WiFi
-#define WIFI_SSID           "YOUR_WIFI_SSID"
-#define WIFI_PASS           "YOUR_WIFI_PASSWORD"
+#define WIFI_SSID           "nhathongminh"
+#define WIFI_PASS           "12345678"
 
 // ==========================================
 // 2. SƠ ĐỒ CHÂN PHẦN CỨNG
