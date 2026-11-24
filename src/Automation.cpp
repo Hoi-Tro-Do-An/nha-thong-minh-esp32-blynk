@@ -5,10 +5,14 @@
 
 static bool autoMode = true;
 static bool alarmMode = false;
+static bool hasRainBaseline = false;
+static bool lastRaining = false;
 
 void initAutomation() {
   autoMode = true;
   alarmMode = false;
+  hasRainBaseline = false;
+  lastRaining = false;
 }
 
 void setAutoMode(bool enable) {
@@ -44,14 +48,22 @@ void processAutomation(const SensorData& data) {
   // 3. TỰ ĐỘNG HÓA (nếu bật auto mode)
   if (autoMode) {
     // A. Mái che tự động theo cảm biến mưa (L298N)
-    if (data.isRaining && !isAwningOpen()) {
-      Serial.println("[AUTO] Phat hien mua -> Mo mai che (Cuon ra)!");
-      openAwning();
-      updateBlynkDeviceState();
-    } else if (!data.isRaining && isAwningOpen()) {
-      Serial.println("[AUTO] Tanh rao -> Thu mai che (Cuon vao)!");
-      closeAwning();
-      updateBlynkDeviceState();
+    // Lần đọc đầu tiên sau khởi động chỉ lấy mốc mưa hiện tại, KHÔNG tự chạy động cơ
+    // để giữ nguyên % mái che đã lưu trong Flash nếu vừa mất điện.
+    if (!hasRainBaseline) {
+      hasRainBaseline = true;
+      lastRaining = data.isRaining;
+    } else if (data.isRaining != lastRaining) {
+      lastRaining = data.isRaining;
+      if (data.isRaining && getAwningPercent() < 100) {
+        Serial.println("[AUTO] Phat hien mua -> Mo mai che 100%!");
+        openAwning();
+        updateBlynkDeviceState();
+      } else if (!data.isRaining && getAwningPercent() > 0) {
+        Serial.println("[AUTO] Tanh rao -> Thu mai che 0%!");
+        closeAwning();
+        updateBlynkDeviceState();
+      }
     }
 
     // B. Bơm tưới cây theo độ ẩm đất

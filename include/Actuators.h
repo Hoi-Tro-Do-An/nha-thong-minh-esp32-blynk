@@ -17,11 +17,25 @@ bool getFanState();
 bool getPumpState();
 bool getOxyState();
 
-// Điều khiển mái che (Driver cầu H L298N)
+// Hướng di chuyển của mái che
+enum AwningDirection {
+  AWNING_CLOSING = -1,
+  AWNING_STOPPED = 0,
+  AWNING_OPENING = 1
+};
+
+// Callback khi % hoặc trạng thái mái che thay đổi (để đồng bộ ngay lên Blynk/Web)
+typedef void (*AwningStateCallback)(int percent, AwningDirection dir);
+
+// Điều khiển mái che (Driver cầu H L298N) - căn thời gian 0-100% & lưu Flash
 void openAwning();
 void closeAwning();
 void stopAwning();
+void setAwningPercent(int targetPercent);
+int  getAwningPercent();
+AwningDirection getAwningDirection();
 bool isAwningOpen();
+void setAwningStateCallback(AwningStateCallback cb);
 
 // Điều khiển Buzzer
 void setBuzzerManual(bool state);

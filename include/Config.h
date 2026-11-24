@@ -38,7 +38,12 @@
 // Driver cầu H L298N điều khiển mái che
 #define PIN_AWNING_OPEN     15  // Mở mái che (Cuộn ra) - strapping pin
 #define PIN_AWNING_CLOSE    12  // Thu mái che (Cuộn vào) - strapping pin
-#define AWNING_RUN_MS     5000UL // Thời gian chạy hết hành trình (chỉnh theo mái che thực)
+
+// Thời gian chạy hết hành trình mái che 0% <-> 100% (ms) - đổi const này theo thực tế
+const unsigned long AWNING_FULL_OPEN_MS  = 5000UL; // Mở hết 0% -> 100% (VD: 5000ms = 5s -> 1s = 20%)
+const unsigned long AWNING_FULL_CLOSE_MS = 5000UL; // Thu hết 100% -> 0% (chỉnh riêng nếu tốc độ đóng khác mở)
+const unsigned long AWNING_FLASH_SAVE_MS = 500UL;  // Lưu % vào Flash mỗi 0.5s khi đang chạy (phòng mất điện)
+const unsigned long AWNING_REPORT_MS     = 1000UL; // Cập nhật % lên Blynk/Web mỗi 1s khi đang chạy
 
 #define PIN_BUZZER          16  // Buzzer cảnh báo
 
