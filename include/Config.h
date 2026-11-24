@@ -64,7 +64,7 @@
 #define WATER_TEMP_HIGH     30.0f // > 30°C -> bật máy sục khí
 #define WATER_TEMP_LOW      28.0f // < 28°C -> tắt máy sục khí
 
-// Chu kỳ đọc cảm biến (ms) - DHT22 cần >= 2000ms giữa 2 lần đọc
-#define SENSOR_READ_INTERVAL  2000L
+// Chu kỳ đọc cảm biến & gửi Blynk (ms) - 20 giây để tiết kiệm quota Blynk
+#define SENSOR_READ_INTERVAL  20000L
 
 #endif // CONFIG_H

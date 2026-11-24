@@ -77,8 +77,8 @@
 #define TANK_DEPTH_CM        100
 #define WATER_LOW_PERCENT     20  // Dưới 20% -> cảnh báo cạn
 
-// Chu kỳ đọc cảm biến (ms) - DHT22 cần >= 2000ms giữa 2 lần đọc
-#define SENSOR_READ_INTERVAL  2000L
+// Chu kỳ đọc cảm biến & gửi Blynk (ms) - 20 giây để tiết kiệm quota Blynk
+#define SENSOR_READ_INTERVAL  20000L
 
 // ==========================================
 // 4. CẤU TRÚC DỮ LIỆU & BIẾN TOÀN CỤC
