@@ -101,8 +101,13 @@ SensorData readAllSensors() {
 
   // 4. Độ ẩm đất (mốc khô/ướt cấu hình trong Config.h)
   currentData.soilRaw = readAnalogAvg(PIN_SOIL);
+  int soilMv = analogReadMilliVolts(PIN_SOIL);
+  int rainMv = analogReadMilliVolts(PIN_RAIN);
   int percent = map(currentData.soilRaw, SOIL_RAW_DRY, SOIL_RAW_WET, 0, 100);
   currentData.soilMoisturePercent = constrain(percent, 0, 100);
+  Serial.printf("[ANALOG] Dat (GPIO%d): raw=%4d | %4d mV -> %d%%  ||  Mua (GPIO%d): raw=%4d | %4d mV\n",
+                PIN_SOIL, currentData.soilRaw, soilMv, currentData.soilMoisturePercent,
+                PIN_RAIN, currentData.rainValue, rainMv);
 
   // 5. Mực nước bể (siêu âm)
   float dist = readDistanceCm();
