@@ -61,7 +61,7 @@ static float readDistanceCm() {
 }
 
 void initSensors() {
-  pinMode(PIN_MQ3, INPUT);
+  pinMode(PIN_SMOKE, INPUT);
   pinMode(PIN_PIR, INPUT);
   pinMode(PIN_RAIN, INPUT);
   pinMode(PIN_SOIL, INPUT);
@@ -70,7 +70,6 @@ void initSensors() {
   digitalWrite(PIN_TRIG, LOW);
 
   analogSetAttenuation(ADC_11db);
-  analogSetPinAttenuation(PIN_RAIN, ADC_11db);
   analogSetPinAttenuation(PIN_SOIL, ADC_11db);
   analogReadResolution(12);
 
@@ -95,19 +94,14 @@ SensorData readAllSensors() {
 
   const SystemSettings& cfg = getSettings();
 
-  // 3. Cảm biến mưa
-  currentData.rainValue = readAnalogAvg(PIN_RAIN);
-  currentData.isRaining = (currentData.rainValue < cfg.rainThreshold);
+  // 3. Cảm biến mưa (chân DO digital: LOW = có mưa, HIGH = tạnh ráo)
+  currentData.rainValue = digitalRead(PIN_RAIN);
+  currentData.isRaining = (currentData.rainValue == LOW);
 
   // 4. Độ ẩm đất (mốc khô/ướt cấu hình trong Config.h)
   currentData.soilRaw = readAnalogAvg(PIN_SOIL);
-  int soilMv = analogReadMilliVolts(PIN_SOIL);
-  int rainMv = analogReadMilliVolts(PIN_RAIN);
   int percent = map(currentData.soilRaw, SOIL_RAW_DRY, SOIL_RAW_WET, 0, 100);
   currentData.soilMoisturePercent = constrain(percent, 0, 100);
-  Serial.printf("[ANALOG] Dat (GPIO%d): raw=%4d | %4d mV -> %d%%  ||  Mua (GPIO%d): raw=%4d | %4d mV\n",
-                PIN_SOIL, currentData.soilRaw, soilMv, currentData.soilMoisturePercent,
-                PIN_RAIN, currentData.rainValue, rainMv);
 
   // 5. Mực nước bể (siêu âm)
   float dist = readDistanceCm();
@@ -119,8 +113,8 @@ SensorData readAllSensors() {
     currentData.isWaterLow = (currentData.waterLevelPercent < cfg.waterLowPercent);
   }
 
-  // 6. MQ-3 chân DO: LOW = vượt ngưỡng
-  currentData.alcoholDetected = (digitalRead(PIN_MQ3) == LOW);
+  // 6. Cảm biến khói / khí gas chân DO: LOW = vượt ngưỡng
+  currentData.smokeDetected = (digitalRead(PIN_SMOKE) == LOW);
 
   // 7. PIR chuyển động: HIGH = có chuyển động
   currentData.motionDetected = (digitalRead(PIN_PIR) == HIGH);

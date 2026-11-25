@@ -9,8 +9,8 @@ struct SensorData {
   float airTemp;              // °C - DHT22 (không khí)
   float airHumidity;          // %RH - DHT22
 
-  // Mưa
-  int   rainValue;            // 0 - 4095
+  // Mưa (chân DO digital)
+  int   rainValue;            // 0 (LOW) = có mưa, 1 (HIGH) = tạnh ráo
   bool  isRaining;            // true nếu có mưa
 
   // Đất
@@ -22,8 +22,8 @@ struct SensorData {
   int   waterLevelPercent;    // 0 - 100%
   bool  isWaterLow;           // true nếu mực nước thấp
 
-  // MQ-3 (hơi cồn)
-  bool  alcoholDetected;      // true nếu DO = LOW (vượt ngưỡng)
+  // Cảm biến khói / khí gas (MQ-2)
+  bool  smokeDetected;        // true nếu DO = LOW (vượt ngưỡng)
 
   // PIR (phát hiện chuyển động)
   bool  motionDetected;       // true nếu OUT = HIGH (có chuyển động)

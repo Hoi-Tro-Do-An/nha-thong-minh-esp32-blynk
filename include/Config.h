@@ -18,13 +18,13 @@
 // 2. SƠ ĐỒ CHÂN PHẦN CỨNG
 // ==========================================
 // Khối cảm biến (Đầu vào)
-#define PIN_RAIN            33  // Cảm biến mưa - AO (ADC1, dùng chung WiFi OK)
+#define PIN_RAIN            33  // Cảm biến mưa - DO (digital: LOW = có mưa, HIGH = tạnh ráo)
 #define PIN_TRIG            26  // HC-SR04 Trig (đo mực nước bể)
 #define PIN_ECHO            27  // HC-SR04 Echo
 #define PIN_SOIL            32  // Cảm biến độ ẩm đất - AO
 #define PIN_DS18B20         25  // Nhiệt độ nước DS18B20 (OneWire, trở 4.7k)
 #define PIN_DHT              4  // DHT22 nhiệt độ + độ ẩm không khí (trở 10k)
-#define PIN_MQ3             35  // MQ-3 chân DO (digital 0/1) - hơi cồn
+#define PIN_SMOKE           35  // Cảm biến khói / khí gas (MQ-2) chân DO (digital 0/1)
 #define PIN_PIR             34  // Cảm biến chuyển động PIR (HC-SR501: HIGH = có chuyển động)
 
 #define DHT_TYPE        DHT22   // Đổi thành DHT11 nếu dùng DHT11

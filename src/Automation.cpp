@@ -28,14 +28,14 @@ bool isAutoMode() {
 void processAutomation(const SensorData& data) {
   bool alarmActive = false;
 
-  // 1. CẢNH BÁO HƠI CỒN / KHÍ GAS (MQ-3 chân DO): bật còi & tắt đèn (không điều khiển quạt)
-  if (data.alcoholDetected) {
+  // 1. CẢNH BÁO KHÓI / KHÍ GAS (chân DO): bật còi & tắt đèn (không điều khiển quạt)
+  if (data.smokeDetected) {
     alarmActive = true;
     if (getLightState()) {
-      setLight(false);  // Tự động tắt đèn khi phát hiện khí gas / hơi cồn
+      setLight(false);  // Tự động tắt đèn khi phát hiện khói / khí gas
       updateBlynkDeviceState();
     }
-    Serial.println("[CANH BAO] MQ-3 phat hien hoi con / khi gas -> Bat coi, tat den!");
+    Serial.println("[CANH BAO] Phat hien khoi / khi gas -> Bat coi, tat den!");
   }
 
   // 2. CẢNH BÁO CẠN NƯỚC BỂ (siêu âm)

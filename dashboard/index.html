@@ -337,7 +337,7 @@
         <div class="metric-val" id="val-V12">--</div>
       </div>
       <div class="metric-row">
-        <div class="metric-info"><i class="fa-solid fa-wine-bottle"></i><span>Cảm biến hơi cồn (MQ-3)</span></div>
+        <div class="metric-info"><i class="fa-solid fa-smog"></i><span>Cảm biến khói / khí gas</span></div>
         <div class="metric-val" id="val-V10">--</div>
       </div>
       <div class="metric-row">
@@ -731,9 +731,9 @@
       }
 
       if (data.V10 !== undefined) {
-        const alc = String(data.V10);
-        const danger = alc.toUpperCase().includes("CO CON");
-        setTxt("val-V10", alc, danger ? "val-danger" : "val-safe");
+        const smoke = String(data.V10);
+        const danger = smoke.toUpperCase().includes("CO KHOI");
+        setTxt("val-V10", smoke, danger ? "val-danger" : "val-safe");
       }
 
       if (data.V12 !== undefined) {

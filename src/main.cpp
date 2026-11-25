@@ -28,9 +28,9 @@ void onTimerTick() {
   pushSensorDataToBlynk(data);
 
   // 4. In debug ra Serial Monitor
-  Serial.printf("[MONITOR] Mua: %4d (%s) | Mai che: %3d%% | Dat: %2d%% (raw:%4d) | Nuoc: %.1f*C | KK: %.1f*C %.1f%% | Muc nuoc: %d%% (%.1fcm) | Con: %s | PIR: %s\n",
-                data.rainValue,
+  Serial.printf("[MONITOR] Mua: %s (DO=%d) | Mai che: %3d%% | Dat: %2d%% (raw:%4d) | Nuoc: %.1f*C | KK: %.1f*C %.1f%% | Muc nuoc: %d%% (%.1fcm) | Khoi: %s | PIR: %s\n",
                 data.isRaining ? "MUA" : "TANH",
+                data.rainValue,
                 getAwningPercent(),
                 data.soilMoisturePercent,
                 data.soilRaw,
@@ -39,7 +39,7 @@ void onTimerTick() {
                 data.airHumidity,
                 data.waterLevelPercent,
                 data.waterDistanceCm,
-                data.alcoholDetected ? "CO" : "KHONG",
+                data.smokeDetected ? "CO" : "KHONG",
                 data.motionDetected ? "CO CHUYEN DONG" : "KHONG");
 }
 

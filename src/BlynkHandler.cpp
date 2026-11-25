@@ -54,7 +54,7 @@ void updateBlynkDeviceState() {
 
 void pushSensorDataToBlynk(const SensorData& data) {
   // Gửi giá trị cảm biến lên Datastreams
-  Blynk.virtualWrite(V10, data.alcoholDetected ? "CO CON" : "Binh thuong");  // MQ-3
+  Blynk.virtualWrite(V10, data.smokeDetected ? "CO KHOI" : "Binh thuong");   // Cảm biến khói
   Blynk.virtualWrite(V11, data.airTemp);                                     // DHT22 nhiệt độ
   Blynk.virtualWrite(V12, data.isRaining ? "Có Mưa" : "Tạnh ráo");           // Mưa
   Blynk.virtualWrite(V13, data.soilMoisturePercent);                         // Độ ẩm đất
