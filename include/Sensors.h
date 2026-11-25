@@ -14,6 +14,7 @@ struct SensorData {
   bool  isRaining;            // true nếu có mưa
 
   // Đất
+  int   soilRaw;              // 0 - 4095 (giá trị ADC thô)
   int   soilMoisturePercent;  // 0 - 100%
 
   // Mực nước bể (siêu âm)

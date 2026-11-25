@@ -56,6 +56,8 @@ const unsigned long AWNING_REPORT_MS     = 1000UL; // Cập nhật % lên Blynk/
 // ==========================================
 #define RAIN_THRESHOLD      2000  // raw mưa < ngưỡng -> có mưa
 
+#define SOIL_RAW_DRY        4095  // Giá trị raw ADC khi đất khô hoàn toàn (0%)
+#define SOIL_RAW_WET        1200  // Giá trị raw ADC khi đất ướt bão hòa (100%)
 #define SOIL_DRY_THRESHOLD    35  // Độ ẩm đất dưới 35% -> bật tưới
 #define SOIL_WET_THRESHOLD    70  // Độ ẩm đất trên 70%  -> tắt tưới
 

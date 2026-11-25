@@ -70,6 +70,8 @@ void initSensors() {
   digitalWrite(PIN_TRIG, LOW);
 
   analogSetAttenuation(ADC_11db);
+  analogSetPinAttenuation(PIN_RAIN, ADC_11db);
+  analogSetPinAttenuation(PIN_SOIL, ADC_11db);
   analogReadResolution(12);
 
   ds18b20.begin();
@@ -97,9 +99,9 @@ SensorData readAllSensors() {
   currentData.rainValue = readAnalogAvg(PIN_RAIN);
   currentData.isRaining = (currentData.rainValue < cfg.rainThreshold);
 
-  // 4. Độ ẩm đất (điện dung)
-  int rawSoil = readAnalogAvg(PIN_SOIL);
-  int percent = map(rawSoil, 3200, 1400, 0, 100);
+  // 4. Độ ẩm đất (mốc khô/ướt cấu hình trong Config.h)
+  currentData.soilRaw = readAnalogAvg(PIN_SOIL);
+  int percent = map(currentData.soilRaw, SOIL_RAW_DRY, SOIL_RAW_WET, 0, 100);
   currentData.soilMoisturePercent = constrain(percent, 0, 100);
 
   // 5. Mực nước bể (siêu âm)
