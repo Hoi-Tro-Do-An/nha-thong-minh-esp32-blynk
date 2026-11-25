@@ -28,14 +28,14 @@ bool isAutoMode() {
 void processAutomation(const SensorData& data) {
   bool alarmActive = false;
 
-  // 1. CẢNH BÁO HƠI CỒN / KHÍ GAS (MQ-3 chân DO)
+  // 1. CẢNH BÁO HƠI CỒN / KHÍ GAS (MQ-3 chân DO): bật còi & tắt đèn (không điều khiển quạt)
   if (data.alcoholDetected) {
     alarmActive = true;
-    if (!getFanState()) {
-      setFan(true);   // Tự động bật quạt hút
+    if (getLightState()) {
+      setLight(false);  // Tự động tắt đèn khi phát hiện khí gas / hơi cồn
       updateBlynkDeviceState();
     }
-    Serial.println("[CANH BAO] MQ-3 phat hien hoi con / khi gas!");
+    Serial.println("[CANH BAO] MQ-3 phat hien hoi con / khi gas -> Bat coi, tat den!");
   }
 
   // 2. CẢNH BÁO CẠN NƯỚC BỂ (siêu âm)
@@ -80,13 +80,13 @@ void processAutomation(const SensorData& data) {
       updateBlynkDeviceState();
     }
 
-    // C. Quạt thông gió theo nhiệt độ không khí DHT22 (chỉ tắt khi không có cảnh báo cồn)
+    // C. Quạt thông gió theo nhiệt độ không khí DHT22
     if (!isnan(data.airTemp)) {
       if (data.airTemp > cfg.airTempHigh && !getFanState()) {
         Serial.println("[AUTO] Nhiet do khong khi cao -> Bat quat!");
         setFan(true);
         updateBlynkDeviceState();
-      } else if (!data.alcoholDetected && data.airTemp < cfg.airTempLow && getFanState()) {
+      } else if (data.airTemp < cfg.airTempLow && getFanState()) {
         Serial.println("[AUTO] Nhiet do khong khi mat -> Tat quat!");
         setFan(false);
         updateBlynkDeviceState();

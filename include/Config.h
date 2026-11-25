@@ -72,6 +72,6 @@ const unsigned long AWNING_REPORT_MS     = 1000UL; // Cập nhật % lên Blynk/
 #define WATER_TEMP_LOW      28.0f // < 28°C -> tắt máy sục khí
 
 // Chu kỳ đọc cảm biến & gửi Blynk (ms) - 20 giây để tiết kiệm quota Blynk
-#define SENSOR_READ_INTERVAL  20000L
+#define SENSOR_READ_INTERVAL  5000L
 
 #endif // CONFIG_H
