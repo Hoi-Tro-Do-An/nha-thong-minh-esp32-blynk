@@ -101,10 +101,10 @@ SensorData readAllSensors() {
   currentData.rainValue = digitalRead(PIN_RAIN);
   currentData.isRaining = (currentData.rainValue == LOW);
 
-  // 4. Độ ẩm đất (chân DO digital: LOW = đất ẩm -> 100%, HIGH = đất khô -> 0%)
-  int soilDo = digitalRead(PIN_SOIL);
-  currentData.soilRaw = soilDo;
-  currentData.soilMoisturePercent = (soilDo == LOW) ? 100 : 0;
+  // 4. Độ ẩm đất (chân AO analog: mốc khô/ướt cấu hình trong Config.h)
+  currentData.soilRaw = readAnalogAvg(PIN_SOIL);
+  int percent = map(currentData.soilRaw, SOIL_RAW_DRY, SOIL_RAW_WET, 0, 100);
+  currentData.soilMoisturePercent = constrain(percent, 0, 100);
 
   // 5. Mực nước bể (siêu âm)
   float dist = readDistanceCm();
