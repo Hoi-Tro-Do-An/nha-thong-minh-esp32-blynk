@@ -62,6 +62,7 @@ static float readDistanceCm() {
 
 void initSensors() {
   pinMode(PIN_SMOKE, INPUT);
+  pinMode(PIN_LIGHT, INPUT);
   pinMode(PIN_PIR, INPUT);
   pinMode(PIN_RAIN, INPUT);
   pinMode(PIN_SOIL, INPUT);
@@ -71,6 +72,8 @@ void initSensors() {
 
   analogSetAttenuation(ADC_11db);
   analogSetPinAttenuation(PIN_SOIL, ADC_11db);
+  analogSetPinAttenuation(PIN_LIGHT, ADC_11db);
+  analogSetPinAttenuation(PIN_SMOKE, ADC_11db);
   analogReadResolution(12);
 
   ds18b20.begin();
@@ -98,10 +101,10 @@ SensorData readAllSensors() {
   currentData.rainValue = digitalRead(PIN_RAIN);
   currentData.isRaining = (currentData.rainValue == LOW);
 
-  // 4. Độ ẩm đất (mốc khô/ướt cấu hình trong Config.h)
-  currentData.soilRaw = readAnalogAvg(PIN_SOIL);
-  int percent = map(currentData.soilRaw, SOIL_RAW_DRY, SOIL_RAW_WET, 0, 100);
-  currentData.soilMoisturePercent = constrain(percent, 0, 100);
+  // 4. Độ ẩm đất (chân DO digital: LOW = đất ẩm -> 100%, HIGH = đất khô -> 0%)
+  int soilDo = digitalRead(PIN_SOIL);
+  currentData.soilRaw = soilDo;
+  currentData.soilMoisturePercent = (soilDo == LOW) ? 100 : 0;
 
   // 5. Mực nước bể (siêu âm)
   float dist = readDistanceCm();
@@ -113,10 +116,14 @@ SensorData readAllSensors() {
     currentData.isWaterLow = (currentData.waterLevelPercent < cfg.waterLowPercent);
   }
 
-  // 6. Cảm biến khói / khí gas chân DO: LOW = vượt ngưỡng
-  currentData.smokeDetected = (digitalRead(PIN_SMOKE) == LOW);
+  // 6. Cảm biến khói / khí gas MQ-2 chân AO (qua chia áp)
+  currentData.smokeRaw = readAnalogAvg(PIN_SMOKE);
+  currentData.smokeDetected = (currentData.smokeRaw >= SMOKE_THRESHOLD);
 
-  // 7. PIR chuyển động: HIGH = có chuyển động
+  // 7. Cảm biến ánh sáng chân AO
+  currentData.lightRaw = readAnalogAvg(PIN_LIGHT);
+
+  // 8. PIR chuyển động: HIGH = có chuyển động
   currentData.motionDetected = (digitalRead(PIN_PIR) == HIGH);
 
   return currentData;

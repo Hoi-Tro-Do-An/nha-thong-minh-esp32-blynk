@@ -22,8 +22,12 @@ struct SensorData {
   int   waterLevelPercent;    // 0 - 100%
   bool  isWaterLow;           // true nếu mực nước thấp
 
-  // Cảm biến khói / khí gas (MQ-2)
-  bool  smokeDetected;        // true nếu DO = LOW (vượt ngưỡng)
+  // Cảm biến khói / khí gas (MQ-2 chân AO)
+  int   smokeRaw;             // 0 - 4095 (giá trị ADC thô qua chia áp)
+  bool  smokeDetected;        // true nếu smokeRaw >= SMOKE_THRESHOLD
+
+  // Cảm biến ánh sáng (chân AO)
+  int   lightRaw;             // 0 - 4095 (giá trị ADC thô)
 
   // PIR (phát hiện chuyển động)
   bool  motionDetected;       // true nếu OUT = HIGH (có chuyển động)

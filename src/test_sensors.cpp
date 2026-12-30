@@ -31,23 +31,25 @@
 // 1. SƠ ĐỒ CHÂN
 // ==========================================
 // ----- CẢM BIẾN -----
-#define PIN_RAIN        33   // AO cảm biến mưa (ADC1)
-#define PIN_TRIG        26   // HC-SR04 Trig (OUTPUT)
-#define PIN_ECHO        27   // HC-SR04 Echo (INPUT)
-#define PIN_SOIL        32   // AO cảm biến độ ẩm đất
-#define PIN_DS18B20     25   // DS18B20 nhiệt độ nước (cần trở 4.7k DATA->3V3)
-#define PIN_DHT         4    // DHT DATA (chân 2 chiều, bắt buộc)
-#define PIN_MQ          35   // MQ-3 chân DO (digital, 0/1)
-#define PIN_PIR         34   // Cảm biến chuyển động PIR (HIGH = có chuyển động)
+#define PIN_RAIN        21   // DO cảm biến mưa (LOW = có mưa)
+#define PIN_TRIG        19   // HC-SR04 Trig (OUTPUT)
+#define PIN_ECHO        18   // HC-SR04 Echo (INPUT, qua chia áp)
+#define PIN_SOIL        32   // DO cảm biến độ ẩm đất (LOW = ẩm, HIGH = khô)
+#define PIN_LIGHT       34   // AO cảm biến ánh sáng
+#define PIN_DS18B20      5   // DS18B20 nhiệt độ nước (OneWire, trở 4.7k lên 3V3)
+#define PIN_DHT         13   // DHT11 DATA
+#define PIN_MQ          35   // MQ-2 chân AO (qua chia áp)
+#define PIN_PIR         22   // Cảm biến chuyển động PIR HC-SR501 (HIGH = có chuyển động)
 
 // ----- CƠ CẤU CHẤP HÀNH -----
 // 4 relay (module thường active LOW: LOW = BAT)
-#define PIN_RELAY_1     5    // Relay 1
-#define PIN_RELAY_2     18   // Relay 2
-#define PIN_RELAY_3     19   // Relay 3
-#define PIN_RELAY_4     21   // Relay 4
+#define PIN_RELAY_1     14   // Relay 1 (Đèn)
+#define PIN_RELAY_2     27   // Relay 2 (Quạt)
+#define PIN_RELAY_3     26   // Relay 3 (Bơm)
+#define PIN_RELAY_4     25   // Relay 4 (Sục khí)
 #define PIN_MOTOR_A     15   // Động cơ - chân A (strapping pin!)
 #define PIN_MOTOR_B     12   // Động cơ - chân B (strapping pin!)
+#define PIN_BUZZER      23   // Còi 5V qua transistor
 
 #define RELAY_ON        LOW
 #define RELAY_OFF       HIGH
@@ -206,18 +208,9 @@ void scanAdcPins() {
 void diagnoseEchoPin() {
   pinMode(PIN_ECHO, INPUT);
   delay(20);
-  AnalogSample s = readAnalog(PIN_ECHO);
-  int mvPull = readMvWithPulldown(PIN_ECHO);
-
-  Serial.printf("  ECHO D27   : %4d mV", s.mv);
-  if (mvPull >= 0) Serial.printf(" | keo GND %4d mV", mvPull);
-  Serial.print(" -> ");
-
-  if (mvPull >= 0 && mvPull < 300) {
-    Serial.println(">>> LO LUNG: ECHO chua noi / module chua co nguon");
-  } else {
-    Serial.println("co tin hieu that");
-  }
+  int lvl = digitalRead(PIN_ECHO);
+  Serial.printf("  ECHO D18   : digital = %d (%s)\n", lvl,
+                lvl == LOW ? "OK (muc nghi LOW)" : "CAO (kiem tra chia ap / cam bien)");
 }
 
 // ==========================================
@@ -319,6 +312,8 @@ void runHardwareTest() {
   Serial.println("  >>> XONG CHUOI TEST");
 }
 
+bool buzzerState = false;
+
 void handleSerialCommand() {
   if (!Serial.available()) return;
   char c = Serial.read();
@@ -335,6 +330,11 @@ void handleSerialCommand() {
       autoLast  = millis();
       autoIdx   = 0;
       Serial.printf("  [AUTO] %s\n", autoCycle ? "BAT - moi 2s chuyen relay" : "TAT");
+      break;
+    case 'z':
+      buzzerState = !buzzerState;
+      digitalWrite(PIN_BUZZER, buzzerState ? HIGH : LOW);
+      Serial.printf("  [BUZZER D23] %s\n", buzzerState ? "BAT" : "TAT");
       break;
     case 'f': setMotor(1); break;
     case 'b': setMotor(-1); break;
@@ -358,170 +358,179 @@ void setup() {
 
   pinMode(PIN_RAIN, INPUT);
   pinMode(PIN_SOIL, INPUT);
+  pinMode(PIN_LIGHT, INPUT);
   pinMode(PIN_MQ, INPUT);
   pinMode(PIN_PIR, INPUT);
   analogSetAttenuation(ADC_11db);
   analogReadResolution(12);
 
-  // 4 relay + động cơ
+  // 4 relay + còi + động cơ
   for (int i = 0; i < RELAY_COUNT; i++) {
     pinMode(RELAY_PINS[i], OUTPUT);
     digitalWrite(RELAY_PINS[i], RELAY_OFF);   // mặc định tắt
   }
+  pinMode(PIN_BUZZER, OUTPUT);
+  digitalWrite(PIN_BUZZER, LOW);
+
   pinMode(PIN_MOTOR_A, OUTPUT);
   pinMode(PIN_MOTOR_B, OUTPUT);
   digitalWrite(PIN_MOTOR_A, LOW);
   digitalWrite(PIN_MOTOR_B, LOW);
 
-  dht22.begin();
   dht11.begin();
+  dht22.begin();
   initDs18b20();
 
   Serial.println();
   Serial.println("=======================================================");
   Serial.println("        TEST CAM BIEN - NHA THONG MINH ESP32           ");
   Serial.println("=======================================================");
-  Serial.println("D33=Mua | D26=Trig D27=Echo | D32=Dat | D25=DS18B20");
-  Serial.println("D4=DHT | D35=MQ-3(DO) | D34=PIR | Relay D5/D18/D19/D21 | Motor D15/D12");
+  Serial.println("D13=DHT22 | D5=DS18B20 | D21=Mua(DO) | D22=PIR | D19/18=HC-SR04");
+  Serial.println("D32=Dat(DO) | D34=AnhSang(AO) | D35=MQ2(AO) | D23=Coi");
+  Serial.println("Relay: D14(R1) D27(R2) D26(R3) D25(R4) | Motor: D15/D12");
   Serial.println();
 
-  // Cảnh báo strapping pin: D12 LOW lúc boot = flash voltage 1.8V -> treo board
-  Serial.println("[CANH BAO] D12/D15 la strapping pin. Neu dong co keo D12 xuong LOW");
-  Serial.println("           ngay luc boot, board se khong khoi dong. Xem cuoi file.");
-  Serial.println();
-
-  scanAdcPins();
-  Serial.println();
+  // Test ngắn còi 5V (150ms)
+  Serial.println("[TEST COI D23] Bip ngan 150ms...");
+  digitalWrite(PIN_BUZZER, HIGH);
+  delay(150);
+  digitalWrite(PIN_BUZZER, LOW);
 
   Serial.println("[CHAN DOAN] Chan co tin hieu that hay dang lo lung?");
-  diagnoseAnalogPin("Mua (D33)",  PIN_RAIN, true);
-  diagnoseAnalogPin("Dat (D32)",  PIN_SOIL, false);
+  diagnoseAnalogPin("AnhSang (D34)", PIN_LIGHT, true);
+  diagnoseAnalogPin("MQ-2 (D35)",    PIN_MQ,    false);
   diagnoseEchoPin();
 
-  // MQ-3 chân DO: chỉ 0/1, xem mức hiện tại + có đổi khi có cồn không
+  // Cảm biến độ ẩm đất chân DO
   {
-    pinMode(PIN_MQ, INPUT);
-    delay(20);
-    int d = digitalRead(PIN_MQ);
-    Serial.printf("  MQ-3 D35   : DO = %d (%s)\n", d,
-                  d == HIGH ? "chua vuot nguong" : "DANG VUOT NGUONG (co con)");
+    int s = digitalRead(PIN_SOIL);
+    Serial.printf("  Dat  D32   : DO = %d (%s)\n", s,
+                  s == LOW ? "DAT AM" : "dat kho");
+  }
+
+  // Cảm biến mưa chân DO
+  {
+    int r = digitalRead(PIN_RAIN);
+    Serial.printf("  Mua  D21   : DO = %d (%s)\n", r,
+                  r == LOW ? "CO MUA" : "tanh rao");
   }
 
   // PIR: OUT = HIGH khi phát hiện chuyển động
   {
-    pinMode(PIN_PIR, INPUT);
-    delay(20);
     int p = digitalRead(PIN_PIR);
-    Serial.printf("  PIR  D34   : OUT = %d (%s)\n", p,
+    Serial.printf("  PIR  D22   : OUT = %d (%s)\n", p,
                   p == HIGH ? "CO CHUYEN DONG" : "khong co chuyen dong");
   }
 
   // DS18B20: in số lượng cảm biến tìm thấy trên bus OneWire
   if (dsDeviceCount > 0) {
-    Serial.printf("  DS18B20 D25: tim thay %d cam bien tren bus OneWire\n", dsDeviceCount);
+    Serial.printf("  DS18B20 D5 : tim thay %d cam bien tren bus OneWire\n", dsDeviceCount);
   } else {
-    Serial.println("  DS18B20 D25: >>> KHONG TIM THAY <<< kiem tra tro 4.7k DATA->3V3, 3V3, GND");
+    Serial.println("  DS18B20 D5 : >>> KHONG TIM THAY <<< kiem tra tro 4.7k DATA->3V3, 3V3, GND");
   }
 
-  // Dò loại DHT: thử DHT22 trước, không được thì chuyển DHT11
+  // Dò loại DHT: thử DHT22 trước (DHT22 cần tối thiểu 2s giữa các lần đọc)
   float t, h;
   bool ok = false;
+  useDht11 = false;
+  delay(2000);
   for (int i = 0; i < 3 && !ok; i++) {
     ok = readDht(t, h);
-    delay(2500);
+    if (!ok) delay(2500);
   }
   if (!ok) {
     useDht11 = true;
-    for (int i = 0; i < 3 && !ok; i++) {
+    for (int i = 0; i < 2 && !ok; i++) {
       ok = readDht(t, h);
-      delay(2500);
+      if (!ok) delay(2000);
     }
   }
   if (ok) {
-    Serial.printf("  DHT (D4)   : OK - %s | %.1f C | %.1f %%RH\n",
+    Serial.printf("  DHT (D13)  : OK - %s | %.1f C | %.1f %%RH\n",
                   useDht11 ? "DHT11" : "DHT22", t, h);
   } else {
-    Serial.println("  DHT (D4)   : FAIL ca DHT22 lan DHT11 -> kiem tra 3V3, GND, tro keo 10k");
+    Serial.println("  DHT (D13)  : FAIL ca DHT11 lan DHT22 -> kiem tra 3V3/5V, GND, chan DATA");
   }
 
   Serial.println("-------------------------------------------------------");
-  Serial.println("MQ-3 can warm-up 2-3 phut (burn-in 24h de on dinh).");
-  Serial.println("-------------------------------------------------------");
   Serial.println("[LENH] a = bat/tat auto 2s | 1/2/3/4 = bat/tat tung relay");
-  Serial.println("       q = tat het | f = motor tien | b = lui | s = dung | t = test tat ca");
+  Serial.println("       q = tat het | z = coi | f/b/s = motor | t = test tat ca");
   Serial.println("-------------------------------------------------------");
 
-  delay(1500);
+  delay(500);
 }
 
 void loop() {
-  // ---------- 1. Cảm biến mưa ----------
-  AnalogSample rain = readAnalog(PIN_RAIN);
-  bool isRaining = (rain.raw < RAIN_WET_LEVEL);
+  // ---------- 1. Cảm biến mưa (DO) ----------
+  int rainDigital = digitalRead(PIN_RAIN);
+  bool isRaining = (rainDigital == LOW);
 
-  // ---------- 2. Siêu âm ----------
+  // ---------- 2. Siêu âm (D18/D19) ----------
   float distance = readDistanceCm();
 
-  // ---------- 3. Độ ẩm đất ----------
-  AnalogSample soil = readAnalog(PIN_SOIL);
-  int soilPercent = map(soil.raw, SOIL_RAW_DRY, SOIL_RAW_WET, 0, 100);
-  soilPercent = constrain(soilPercent, 0, 100);
+  // ---------- 3. Độ ẩm đất (D32 DO) ----------
+  int soilDigital = digitalRead(PIN_SOIL);
+  int soilPercent = (soilDigital == LOW) ? 100 : 0;
 
-  // ---------- 4. DS18B20 nhiệt độ nước ----------
+  // ---------- 4. Cảm biến ánh sáng (D34 AO) ----------
+  AnalogSample light = readAnalog(PIN_LIGHT);
+
+  // ---------- 5. DS18B20 nhiệt độ nước (D5) ----------
   float waterTemp = readWaterTemp();
 
-  // ---------- 5. DHT ----------
+  // ---------- 6. DHT11 (D13) ----------
   float airTemp, airHum;
   bool dhtOk = readDht(airTemp, airHum);
 
-  // ---------- 6. MQ-3 (chân DO: chỉ 0/1) ----------
-  int mqDigital = digitalRead(PIN_MQ);
+  // ---------- 7. MQ-2 (D35 AO qua chia áp) ----------
+  AnalogSample mq = readAnalog(PIN_MQ);
 
-  // ---------- 7. PIR (chân OUT: HIGH = có chuyển động) ----------
+  // ---------- 8. PIR (D22 OUT: HIGH = có chuyển động) ----------
   int pirDigital = digitalRead(PIN_PIR);
 
   // ---------- In kết quả ----------
   Serial.println("----------------- DOC CAM BIEN -----------------");
 
-  Serial.printf("Mua     (D33) : raw=%4d | %4d mV | %s\n",
-                rain.raw, rain.mv, isRaining ? ">>> CO MUA <<<" : "TANH");
+  Serial.printf("Mua     (D21)   : DO = %d | %s\n",
+                rainDigital, isRaining ? ">>> CO MUA <<<" : "TANH");
 
   if (distance < 0) {
-    Serial.printf("Sieu am (D26/27): KHONG CO ECHO | ECHO muc %d\n",
+    Serial.printf("Sieu am (D19/18): KHONG CO ECHO | ECHO muc %d\n",
                   digitalRead(PIN_ECHO));
   } else {
-    Serial.printf("Sieu am (D26/27): %.1f cm\n", distance);
+    Serial.printf("Sieu am (D19/18): %.1f cm\n", distance);
   }
 
-  Serial.printf("Dat     (D32) : raw=%4d | %4d mV | do am = %d%%\n",
-                soil.raw, soil.mv, soilPercent);
+  Serial.printf("Dat     (D32)   : DO = %d | %s (%d%%)\n",
+                soilDigital, soilDigital == LOW ? ">>> DAT AM <<<" : "DAT KHO", soilPercent);
+
+  Serial.printf("AnhSang (D34)   : raw=%4d | %4d mV\n",
+                light.raw, light.mv);
 
   if (waterTemp == DEVICE_DISCONNECTED_C) {
-    Serial.println("Nuoc   (D25)  : >>> LOI DOC (kiem tra tro 4.7k / day)");
+    Serial.println("Nuoc    (D5)    : >>> LOI DOC (kiem tra tro 4.7k / day)");
   } else {
-    Serial.printf("Nuoc   (D25)  : %.2f C\n", waterTemp);
+    Serial.printf("Nuoc    (D5)    : %.2f C\n", waterTemp);
   }
 
   if (dhtOk) {
-    Serial.printf("%-5s   (D4)  : %.1f C | %.1f %%RH\n",
+    Serial.printf("%-5s   (D13)   : %.1f C | %.1f %%RH\n",
                   useDht11 ? "DHT11" : "DHT22", airTemp, airHum);
   } else {
-    Serial.println("DHT      (D4)  : >>> LOI DOC <<<");
+    Serial.println("DHT     (D13)   : >>> LOI DOC <<<");
   }
 
-  Serial.printf("MQ-3    (D35) : DO = %d | %s\n",
-                mqDigital,
-                mqDigital == HIGH ? "chua vuot nguong" : ">>> VUOT NGUONG (co con) <<<");
+  Serial.printf("MQ-2    (D35)   : raw=%4d | %4d mV | %s\n",
+                mq.raw, mq.mv,
+                mq.raw >= 2000 ? ">>> VUOT NGUONG (co gas/khoi) <<<" : "binh thuong");
 
-  Serial.printf("PIR     (D34) : OUT = %d | %s\n",
+  Serial.printf("PIR     (D22)   : OUT = %d | %s\n",
                 pirDigital,
                 pirDigital == HIGH ? ">>> CO CHUYEN DONG <<<" : "khong co chuyen dong");
 
-  Serial.printf("Relay (D5/D18/D19/D21): %d %d %d %d | Motor D15/D12: %s\n",
+  Serial.printf("Relay (D14/27/26/25): %d %d %d %d | Coi D23: %d\n",
                 relayState[0], relayState[1], relayState[2], relayState[3],
-                digitalRead(PIN_MOTOR_A) && digitalRead(PIN_MOTOR_B) ? "PHANH"
-                    : (digitalRead(PIN_MOTOR_A) ? "TIEN"
-                    : (digitalRead(PIN_MOTOR_B) ? "LUI" : "DUNG")));
+                buzzerState ? 1 : 0);
 
   Serial.println("------------------------------------------------");
   Serial.println();
