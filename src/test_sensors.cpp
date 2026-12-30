@@ -34,7 +34,7 @@
 #define PIN_RAIN        21   // DO cảm biến mưa (LOW = có mưa)
 #define PIN_TRIG        19   // HC-SR04 Trig (OUTPUT)
 #define PIN_ECHO        18   // HC-SR04 Echo (INPUT, qua chia áp)
-#define PIN_SOIL        32   // AO cảm biến độ ẩm đất (ADC1)
+#define PIN_SOIL        36   // AO cảm biến độ ẩm đất (chân VP, ADC1_CH0)
 #define PIN_LIGHT       34   // AO cảm biến ánh sáng
 #define PIN_DS18B20      5   // DS18B20 nhiệt độ nước (OneWire, trở 4.7k lên 3V3)
 #define PIN_DHT         13   // DHT11 DATA
@@ -386,7 +386,7 @@ void setup() {
   Serial.println("        TEST CAM BIEN - NHA THONG MINH ESP32           ");
   Serial.println("=======================================================");
   Serial.println("D13=DHT22 | D5=DS18B20 | D21=Mua(DO) | D22=PIR | D19/18=HC-SR04");
-  Serial.println("D32=Dat(AO) | D34=AnhSang(AO) | D35=MQ2(AO) | D23=Coi");
+  Serial.println("VP(36)=Dat(AO) | D34=AnhSang(AO) | D35=MQ2(AO) | D23=Coi");
   Serial.println("Relay: D14(R1) D27(R2) D26(R3) D25(R4) | Motor: D15/D12");
   Serial.println();
 
@@ -397,7 +397,7 @@ void setup() {
   digitalWrite(PIN_BUZZER, LOW);
 
   Serial.println("[CHAN DOAN] Chan co tin hieu that hay dang lo lung?");
-  diagnoseAnalogPin("Dat (D32)",     PIN_SOIL,  true);
+  diagnoseAnalogPin("Dat (VP36)",    PIN_SOIL,  true);
   diagnoseAnalogPin("AnhSang (D34)", PIN_LIGHT, true);
   diagnoseAnalogPin("MQ-2 (D35)",    PIN_MQ,    false);
   diagnoseEchoPin();
@@ -462,7 +462,7 @@ void loop() {
   // ---------- 2. Siêu âm (D18/D19) ----------
   float distance = readDistanceCm();
 
-  // ---------- 3. Độ ẩm đất (D32 AO) ----------
+  // ---------- 3. Độ ẩm đất (VP / D36 AO) ----------
   AnalogSample soil = readAnalog(PIN_SOIL);
   int soilPercent = map(soil.raw, SOIL_RAW_DRY, SOIL_RAW_WET, 0, 100);
   soilPercent = constrain(soilPercent, 0, 100);
@@ -496,7 +496,7 @@ void loop() {
     Serial.printf("Sieu am (D19/18): %.1f cm\n", distance);
   }
 
-  Serial.printf("Dat     (D32)   : raw=%4d | %4d mV | do am = %d%%\n",
+  Serial.printf("Dat     (VP36)  : raw=%4d | %4d mV | do am = %d%%\n",
                 soil.raw, soil.mv, soilPercent);
 
   Serial.printf("AnhSang (D34)   : raw=%4d | %4d mV\n",

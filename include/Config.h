@@ -22,7 +22,7 @@
 #define PIN_PIR             22  // Cảm biến chuyển động PIR HC-SR501 - OUT (HIGH = có chuyển động)
 #define PIN_TRIG            19  // HC-SR04 Trig (đo mực nước bể)
 #define PIN_ECHO            18  // HC-SR04 Echo (qua chia áp 5V -> 3.3V)
-#define PIN_SOIL            32  // Cảm biến độ ẩm đất - AO (ADC1)
+#define PIN_SOIL            36  // Cảm biến độ ẩm đất - AO (chân VP, ADC1_CH0)
 #define PIN_LIGHT           34  // Cảm biến ánh sáng - AO (ADC1)
 #define PIN_SMOKE           35  // Cảm biến khí gas MQ-2 - AO (qua chia áp, ADC1)
 #define PIN_DHT             13  // DHT22 nhiệt độ + độ ẩm không khí
