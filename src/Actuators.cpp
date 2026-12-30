@@ -22,6 +22,8 @@ static unsigned long        lastReportMs        = 0;
 static float                lastSavedPosition   = -1.0f;
 static int                  lastReportedPercent = -1;
 static AwningStateCallback  awningCallback      = nullptr;
+static bool                 awningHoming        = false;
+static unsigned long        awningHomingStartMs = 0;
 
 static void updateBuzzer() {
   digitalWrite(PIN_BUZZER, (buzzerManual || buzzerAlarm) ? HIGH : LOW);
@@ -96,7 +98,10 @@ void initActuators() {
   digitalWrite(PIN_AWNING_OPEN, LOW);
   digitalWrite(PIN_AWNING_CLOSE, LOW);
 
-  // Đọc lại % mái che đã lưu trong Flash (NVS) và giữ nguyên vị trí
+  // Công tắc hành trình gốc mái che (1 CTHT ĐÓNG ở D12)
+  pinMode(PIN_LIMIT_CLOSE, INPUT_PULLUP);
+
+  // Đọc lại % mái che đã lưu trong Flash (NVS)
   awningPrefs.begin("smarthome", false);
   float saved = awningPrefs.getFloat("awning_pct", 0.0f);
   if (isnan(saved) || saved < 0.0f) {
@@ -105,12 +110,30 @@ void initActuators() {
     saved = 100.0f;
   }
   awningPosition    = saved;
-  awningTarget      = saved;
+  awningTarget      = 0.0f;
   lastSavedPosition = saved;
-  awningDir         = AWNING_STOPPED;
 
-  Serial.printf("[ACTUATOR] Khoi tao relay + mai che (L298N) xong. Vi tri tu Flash: %d%% (Giu nguyen)\n",
-                getAwningPercent());
+  // Homing mặc định khi cấp nguồn: đưa mái che về gốc (CTHT ĐÓNG)
+  if (isLimitCloseTriggered()) {
+    awningPosition = 0.0f;
+    awningTarget   = 0.0f;
+    awningDir      = AWNING_STOPPED;
+    awningHoming   = false;
+    saveAwningPositionToFlash(true);
+    Serial.printf("[ACTUATOR] Khoi tao xong (CTHT goc=D%d). Mai che da o goc (0%%).\n",
+                  PIN_LIMIT_CLOSE);
+  } else {
+    awningHoming        = true;
+    awningDir           = AWNING_CLOSING;
+    awningHomingStartMs = millis();
+    awningLastTickMs    = awningHomingStartMs;
+    lastFlashSaveMs     = awningHomingStartMs;
+    lastReportMs        = awningHomingStartMs;
+    digitalWrite(PIN_AWNING_OPEN, LOW);
+    digitalWrite(PIN_AWNING_CLOSE, HIGH);
+    Serial.printf("[ACTUATOR] Homing khi cap nguon: thu mai che ve goc (cho cham CTHT DONG D%d)...\n",
+                  PIN_LIMIT_CLOSE);
+  }
 }
 
 void setLight(bool state) {
@@ -139,6 +162,9 @@ bool getPumpState()  { return statePump; }
 bool getOxyState()   { return stateOxy; }
 
 void setAwningPercent(int targetPercent) {
+  // Hủy homing nếu có lệnh điều khiển mới
+  awningHoming = false;
+
   // Cập nhật chính xác vị trí hiện tại trước khi đổi lệnh
   updateAwningPositionNow();
 
@@ -155,6 +181,15 @@ void setAwningPercent(int targetPercent) {
   }
 
   AwningDirection newDir = (target > awningPosition) ? AWNING_OPENING : AWNING_CLOSING;
+
+  // Khóa an toàn: không thu thêm nếu đã chạm công tắc hành trình gốc (0%)
+  if (newDir == AWNING_CLOSING && isLimitCloseTriggered()) {
+    awningPosition = 0.0f;
+    awningTarget   = 0.0f;
+    stopAwning();
+    Serial.println("[ACTUATOR] Da cham CTHT goc (0%) -> Khong thu them.");
+    return;
+  }
 
   // Bảo vệ cầu H L298N nếu đảo chiều đột ngột khi đang chạy
   if (awningDir != AWNING_STOPPED && awningDir != newDir) {
@@ -191,6 +226,7 @@ void closeAwning() {
 }
 
 void stopAwning() {
+  awningHoming = false;
   updateAwningPositionNow();
   digitalWrite(PIN_AWNING_OPEN, LOW);
   digitalWrite(PIN_AWNING_CLOSE, LOW);
@@ -216,13 +252,56 @@ bool isAwningOpen() {
   return getAwningPercent() > 0;
 }
 
+bool isAwningHoming() {
+  return awningHoming;
+}
+
+bool isLimitCloseTriggered() {
+  return digitalRead(PIN_LIMIT_CLOSE) == LIMIT_ACTIVE_STATE;
+}
+
 void setAwningStateCallback(AwningStateCallback cb) {
   awningCallback = cb;
 }
 
-// Gọi liên tục trong loop: cập nhật % theo thời gian, lưu Flash định kỳ, tự dừng khi tới đích
+// Gọi liên tục trong loop: kiểm tra CTHT gốc, cập nhật % theo thời gian, lưu Flash, tự dừng khi tới đích
 void updateActuators() {
   if (awningDir == AWNING_STOPPED) {
+    return;
+  }
+
+  // Ưu tiên cao nhất: DỪNG NGAY khi chạm CTHT gốc (0%)
+  if (awningDir == AWNING_CLOSING && isLimitCloseTriggered()) {
+    digitalWrite(PIN_AWNING_OPEN, LOW);
+    digitalWrite(PIN_AWNING_CLOSE, LOW);
+    awningPosition = 0.0f;
+    awningTarget   = 0.0f;
+    awningDir      = AWNING_STOPPED;
+    bool wasHoming = awningHoming;
+    awningHoming   = false;
+    saveAwningPositionToFlash(true);
+    if (wasHoming) {
+      Serial.println("[ACTUATOR] Homing xong! Mai che da ve goc (0%).");
+    } else {
+      Serial.println("[ACTUATOR] Cham cam bien hanh trinh DONG -> Dung dong co tai 0%!");
+    }
+    notifyAwningCallback(true);
+    return;
+  }
+
+  // Đang homing khi cấp nguồn: chỉ dừng khi chạm CTHT ĐÓNG hoặc quá thời gian an toàn
+  if (awningHoming) {
+    if (millis() - awningHomingStartMs >= AWNING_HOMING_TIMEOUT_MS) {
+      digitalWrite(PIN_AWNING_OPEN, LOW);
+      digitalWrite(PIN_AWNING_CLOSE, LOW);
+      awningDir    = AWNING_STOPPED;
+      awningHoming = false;
+      awningTarget = awningPosition;
+      saveAwningPositionToFlash(true);
+      Serial.printf("[ACTUATOR] Homing qua thoi gian (%lums)! Dung an toan (kiem tra CTHT DONG D%d).\n",
+                    AWNING_HOMING_TIMEOUT_MS, PIN_LIMIT_CLOSE);
+      notifyAwningCallback(true);
+    }
     return;
   }
 

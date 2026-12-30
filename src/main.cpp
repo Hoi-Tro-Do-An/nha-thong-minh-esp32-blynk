@@ -28,10 +28,11 @@ void onTimerTick() {
   pushSensorDataToBlynk(data);
 
   // 4. In debug ra Serial Monitor
-  Serial.printf("[MONITOR] Mua: %s (DO=%d) | Mai che: %3d%% | Dat: %2d%% (raw:%4d) | AS: %4d | KK: %.1f*C %.1f%% | Muc nuoc: %d%% (%.1fcm) | Gas: %s (raw:%4d) | PIR: %s\n",
+  Serial.printf("[MONITOR] Mua: %s (DO=%d) | Mai che: %3d%% (CTHT:%d) | Dat: %2d%% (raw:%4d) | AS: %4d | KK: %.1f*C %.1f%% | Muc nuoc: %d%% (%.1fcm) | Gas: %s (raw:%4d) | PIR: %s\n",
                 data.isRaining ? "MUA" : "TANH",
                 data.rainValue,
                 getAwningPercent(),
+                isLimitCloseTriggered() ? 1 : 0,
                 data.soilMoisturePercent,
                 data.soilRaw,
                 data.lightRaw,
@@ -56,6 +57,12 @@ void setup() {
   initActuators();
   initSensors();
   initAutomation();
+
+  // Chờ mái che homing về gốc (CTHT ĐÓNG D12) xong trước khi Blynk.begin() chặn loop
+  while (isAwningHoming()) {
+    updateActuators();
+    delay(5);
+  }
 
   // Khởi tạo kết nối mạng và Blynk Cloud
   initBlynk();

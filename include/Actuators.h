@@ -35,6 +35,8 @@ void setAwningPercent(int targetPercent);
 int  getAwningPercent();
 AwningDirection getAwningDirection();
 bool isAwningOpen();
+bool isAwningHoming();
+bool isLimitCloseTriggered();
 void setAwningStateCallback(AwningStateCallback cb);
 
 // Điều khiển Buzzer

@@ -30,6 +30,10 @@
 
 #define DHT_TYPE        DHT22   // Cảm biến DHT22
 
+// Công tắc hành trình mái che (1 CTHT gốc ĐÓNG 0%, INPUT_PULLUP: chạm = LOW)
+#define PIN_LIMIT_CLOSE     12  // Hành trình gốc ĐÓNG (0%) - chân NO -> D12, chân C -> GND
+#define LIMIT_ACTIVE_STATE  LOW // LOW nếu nối GND khi chạm (thường hở NO). Đổi HIGH nếu active HIGH.
+
 // Khối cơ cấu chấp hành (Đầu ra) - 4 kênh relay (đã đảo thứ tự chân)
 #define PIN_RELAY_LIGHT     14  // Relay 1 - Đèn chiếu sáng
 #define PIN_RELAY_FAN       27  // Relay 2 - Quạt thông gió
@@ -37,14 +41,15 @@
 #define PIN_RELAY_OXY       25  // Relay 4 - Máy sục khí
 
 // Driver cầu H L298N điều khiển mái che
-#define PIN_AWNING_OPEN     15  // Mở mái che (Cuộn ra) - strapping pin
-#define PIN_AWNING_CLOSE    12  // Thu mái che (Cuộn vào) - strapping pin
+#define PIN_AWNING_OPEN     33  // Mở mái che (Cuộn ra)
+#define PIN_AWNING_CLOSE     4  // Thu mái che (Cuộn vào)
 
 // Thời gian chạy hết hành trình mái che 0% <-> 100% (ms) - đổi const này theo thực tế
-const unsigned long AWNING_FULL_OPEN_MS  = 5000UL; // Mở hết 0% -> 100% (VD: 5000ms = 5s -> 1s = 20%)
-const unsigned long AWNING_FULL_CLOSE_MS = 5000UL; // Thu hết 100% -> 0% (chỉnh riêng nếu tốc độ đóng khác mở)
-const unsigned long AWNING_FLASH_SAVE_MS = 500UL;  // Lưu % vào Flash mỗi 0.5s khi đang chạy (phòng mất điện)
-const unsigned long AWNING_REPORT_MS     = 1000UL; // Cập nhật % lên Blynk/Web mỗi 1s khi đang chạy
+const unsigned long AWNING_FULL_OPEN_MS      = 5000UL;  // Mở hết 0% -> 100% (VD: 5000ms = 5s -> 1s = 20%)
+const unsigned long AWNING_FULL_CLOSE_MS     = 5000UL;  // Thu hết 100% -> 0% (chỉnh riêng nếu tốc độ đóng khác mở)
+const unsigned long AWNING_HOMING_TIMEOUT_MS = 10000UL; // Timeout an toàn khi về gốc lúc cấp nguồn (ms)
+const unsigned long AWNING_FLASH_SAVE_MS     = 500UL;   // Lưu % vào Flash mỗi 0.5s khi đang chạy (phòng mất điện)
+const unsigned long AWNING_REPORT_MS         = 1000UL;  // Cập nhật % lên Blynk/Web mỗi 1s khi đang chạy
 
 #define PIN_BUZZER          23  // Còi 5V qua transistor (Active HIGH)
 
