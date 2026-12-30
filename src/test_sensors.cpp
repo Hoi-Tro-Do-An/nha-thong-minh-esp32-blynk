@@ -522,7 +522,7 @@ void loop() {
 
   Serial.printf("MQ-2    (D35)   : raw=%4d | %4d mV | %s\n",
                 mq.raw, mq.mv,
-                mq.raw >= 2000 ? ">>> VUOT NGUONG (co gas/khoi) <<<" : "binh thuong");
+                mq.raw >= 120 ? ">>> VUOT NGUONG (co gas/khoi) <<<" : "binh thuong");
 
   Serial.printf("PIR     (D22)   : OUT = %d | %s\n",
                 pirDigital,
