@@ -60,8 +60,9 @@ const unsigned long AWNING_REPORT_MS         = 1000UL;  // Cập nhật % lên B
 // ==========================================
 // 3. NGƯỠNG CÀI ĐẶT THAM SỐ
 // ==========================================
-#define RAIN_THRESHOLD      2000  // raw mưa < ngưỡng -> có mưa
-#define SMOKE_THRESHOLD     2000  // raw MQ-2 (AO) >= ngưỡng -> phát hiện khói / khí gas
+#define RAIN_THRESHOLD       2000  // raw mưa < ngưỡng -> có mưa
+#define SMOKE_THRESHOLD      2000  // raw MQ-2 (AO) >= ngưỡng -> phát hiện khói / khí gas
+#define LIGHT_DARK_THRESHOLD 2500  // raw ánh sáng (D34) >= ngưỡng -> trời tối (bật đèn Auto)
 
 #define SOIL_RAW_DRY        4095  // Giá trị raw ADC khi đất khô hoàn toàn (0%)
 #define SOIL_RAW_WET        1200  // Giá trị raw ADC khi đất ướt bão hòa (100%)

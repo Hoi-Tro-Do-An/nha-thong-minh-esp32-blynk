@@ -26,8 +26,10 @@ struct SensorData {
   int   smokeRaw;             // 0 - 4095 (giá trị ADC thô qua chia áp)
   bool  smokeDetected;        // true nếu smokeRaw >= SMOKE_THRESHOLD
 
-  // Cảm biến ánh sáng (chân AO)
+  // Cảm biến ánh sáng (chân AO/DO trên D34)
   int   lightRaw;             // 0 - 4095 (giá trị ADC thô)
+  int   lightPercent;         // 0 - 100% (100% = sáng mạnh, 0% = tối)
+  bool  isDark;               // true nếu lightRaw >= LIGHT_DARK_THRESHOLD
 
   // PIR (phát hiện chuyển động)
   bool  motionDetected;       // true nếu OUT = HIGH (có chuyển động)

@@ -120,8 +120,10 @@ SensorData readAllSensors() {
   currentData.smokeRaw = readAnalogAvg(PIN_SMOKE);
   currentData.smokeDetected = (currentData.smokeRaw >= SMOKE_THRESHOLD);
 
-  // 7. Cảm biến ánh sáng chân AO
+  // 7. Cảm biến ánh sáng chân AO/DO (D34): càng tối raw càng cao (0..4095)
   currentData.lightRaw = readAnalogAvg(PIN_LIGHT);
+  currentData.lightPercent = constrain(map(currentData.lightRaw, 4095, 0, 0, 100), 0, 100);
+  currentData.isDark = (currentData.lightRaw >= LIGHT_DARK_THRESHOLD);
 
   // 8. PIR chuyển động: HIGH = có chuyển động
   currentData.motionDetected = (digitalRead(PIN_PIR) == HIGH);

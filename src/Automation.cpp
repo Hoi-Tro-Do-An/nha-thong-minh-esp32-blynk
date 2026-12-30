@@ -103,5 +103,18 @@ void processAutomation(const SensorData& data) {
       setOxy(false);
       updateBlynkDeviceState();
     }
+
+    // E. Đèn chiếu sáng tự động theo cảm biến ánh sáng (chỉ bật khi không có cảnh báo khói/gas)
+    if (!data.smokeDetected) {
+      if (data.isDark && !getLightState()) {
+        Serial.println("[AUTO] Troi toi -> Bat den chieu sang!");
+        setLight(true);
+        updateBlynkDeviceState();
+      } else if (!data.isDark && getLightState()) {
+        Serial.println("[AUTO] Troi sang -> Tat den chieu sang!");
+        setLight(false);
+        updateBlynkDeviceState();
+      }
+    }
   }
 }
