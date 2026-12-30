@@ -34,11 +34,11 @@
 #define PIN_LIMIT_CLOSE     12  // Hành trình gốc ĐÓNG (0%) - chân NO -> D12, chân C -> GND
 #define LIMIT_ACTIVE_STATE  LOW // LOW nếu nối GND khi chạm (thường hở NO). Đổi HIGH nếu active HIGH.
 
-// Khối cơ cấu chấp hành (Đầu ra) - 4 kênh relay (đã đảo thứ tự chân)
-#define PIN_RELAY_LIGHT     14  // Relay 1 - Đèn chiếu sáng
-#define PIN_RELAY_FAN       27  // Relay 2 - Quạt thông gió
-#define PIN_RELAY_PUMP      26  // Relay 3 - Bơm tưới cây
-#define PIN_RELAY_OXY       25  // Relay 4 - Máy sục khí
+// Khối cơ cấu chấp hành (Đầu ra) - 4 kênh relay
+#define PIN_RELAY_LIGHT     25  // Relay 1 - Đèn chiếu sáng
+#define PIN_RELAY_FAN       26  // Relay 2 - Quạt thông gió
+#define PIN_RELAY_PUMP      27  // Relay 3 - Bơm tưới cây
+#define PIN_RELAY_OXY       14  // Relay 4 - Máy sục khí
 
 // Driver cầu H L298N điều khiển mái che
 #define PIN_AWNING_OPEN     33  // Mở mái che (Cuộn ra)

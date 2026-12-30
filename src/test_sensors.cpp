@@ -43,10 +43,10 @@
 
 // ----- CƠ CẤU CHẤP HÀNH -----
 // 4 relay (module thường active LOW: LOW = BAT)
-#define PIN_RELAY_1     14   // Relay 1 (Đèn)
-#define PIN_RELAY_2     27   // Relay 2 (Quạt)
-#define PIN_RELAY_3     26   // Relay 3 (Bơm)
-#define PIN_RELAY_4     25   // Relay 4 (Sục khí)
+#define PIN_RELAY_1     25   // Relay 1 (Đèn)
+#define PIN_RELAY_2     26   // Relay 2 (Quạt)
+#define PIN_RELAY_3     27   // Relay 3 (Bơm)
+#define PIN_RELAY_4     14   // Relay 4 (Sục khí)
 #define PIN_MOTOR_A     15   // Động cơ - chân A (strapping pin!)
 #define PIN_MOTOR_B     12   // Động cơ - chân B (strapping pin!)
 #define PIN_BUZZER      23   // Còi 5V qua transistor
