@@ -329,10 +329,6 @@
         <div class="metric-val" id="val-V11">-- °C</div>
       </div>
       <div class="metric-row">
-        <div class="metric-info"><i class="fa-solid fa-droplet"></i><span>Độ ẩm không khí (DHT22)</span></div>
-        <div class="metric-val" id="val-V18">-- %</div>
-      </div>
-      <div class="metric-row">
         <div class="metric-info"><i class="fa-solid fa-cloud-showers-heavy"></i><span>Cảm biến mưa</span></div>
         <div class="metric-val" id="val-V12">--</div>
       </div>
@@ -466,6 +462,14 @@
           </div>
 
           <div class="set-group">
+            <div class="set-group-title"><i class="fa-solid fa-sun"></i> Đèn Tự Động Theo Ánh Sáng (ADC 0–4095)</div>
+            <div class="set-field">
+              <label for="cfg-lightDark">Bật đèn (trời tối) khi raw ≥</label>
+              <input type="number" id="cfg-lightDark" min="100" max="4095" step="50" oninput="markSettingsDirty()">
+            </div>
+          </div>
+
+          <div class="set-group">
             <div class="set-group-title"><i class="fa-solid fa-cloud-showers-heavy"></i> Cảm Biến Mưa (ADC 0–4095)</div>
             <div class="set-field">
               <label for="cfg-rain">Báo mưa khi giá trị raw &lt;</label>
@@ -493,10 +497,10 @@
     const BLYNK_TOKEN = "mnM5QXUVcOnD5jTrAOwNQsBAfWchEWiJ";
     const API = "https://blynk.cloud/external/api";
     const CONTROL_PINS = ["V0", "V1", "V2", "V3", "V5", "V6", "V8"];
-    const ALL_PINS = ["V0","V1","V2","V3","V5","V6","V7","V8","V10","V11","V12","V13","V14","V15","V16","V17","V18","V19","V20","V22"];
+    const ALL_PINS = ["V0","V1","V2","V3","V5","V6","V7","V8","V10","V11","V12","V13","V14","V15","V16","V17","V19","V20","V22"];
 
     const DEFAULT_SETTINGS = {
-      rain: 2000, soilDry: 35, soilWet: 70, tankCm: 100, waterLow: 20,
+      rain: 2000, lightDark: 2500, soilDry: 35, soilWet: 70, tankCm: 100, waterLow: 20,
       airHi: 32.0, airLo: 29.0, watHi: 30.0, watLo: 28.0, awnOpen: 5000, awnClose: 5000
     };
     const SETTING_KEYS = Object.keys(DEFAULT_SETTINGS);
@@ -714,7 +718,6 @@
       };
 
       if (data.V11 !== undefined) setTxt("val-V11", `${Number(data.V11).toFixed(1)} °C`);
-      if (data.V18 !== undefined) setTxt("val-V18", `${Number(data.V18).toFixed(1)} %`);
       if (data.V14 !== undefined) setTxt("val-V14", `${Number(data.V14).toFixed(1)} °C`);
       if (data.V16 !== undefined) setTxt("val-V16", `${Number(data.V16).toFixed(1)} cm`);
 

@@ -123,7 +123,7 @@ SensorData readAllSensors() {
   // 7. Cảm biến ánh sáng chân AO/DO (D34): càng tối raw càng cao (0..4095)
   currentData.lightRaw = readAnalogAvg(PIN_LIGHT);
   currentData.lightPercent = constrain(map(currentData.lightRaw, 4095, 0, 0, 100), 0, 100);
-  currentData.isDark = (currentData.lightRaw >= LIGHT_DARK_THRESHOLD);
+  currentData.isDark = (currentData.lightRaw >= cfg.lightDarkThreshold);
 
   // 8. PIR chuyển động: HIGH = có chuyển động
   currentData.motionDetected = (digitalRead(PIN_PIR) == HIGH);

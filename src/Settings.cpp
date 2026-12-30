@@ -10,8 +10,9 @@ static SystemSettings currentSettings;
 
 static SystemSettings getDefaultSettings() {
   SystemSettings s;
-  s.rainThreshold    = RAIN_THRESHOLD;
-  s.soilDryThreshold = SOIL_DRY_THRESHOLD;
+  s.rainThreshold      = RAIN_THRESHOLD;
+  s.lightDarkThreshold = LIGHT_DARK_THRESHOLD;
+  s.soilDryThreshold   = SOIL_DRY_THRESHOLD;
   s.soilWetThreshold = SOIL_WET_THRESHOLD;
   s.tankDepthCm      = TANK_DEPTH_CM;
   s.waterLowPercent  = WATER_LOW_PERCENT;
@@ -25,8 +26,9 @@ static SystemSettings getDefaultSettings() {
 }
 
 static void validateAndClamp(SystemSettings& s) {
-  s.rainThreshold    = constrain(s.rainThreshold, 100, 4095);
-  s.soilDryThreshold = constrain(s.soilDryThreshold, 0, 95);
+  s.rainThreshold      = constrain(s.rainThreshold, 100, 4095);
+  s.lightDarkThreshold = constrain(s.lightDarkThreshold, 100, 4095);
+  s.soilDryThreshold   = constrain(s.soilDryThreshold, 0, 95);
   s.soilWetThreshold = constrain(s.soilWetThreshold, 5, 100);
   if (s.soilDryThreshold >= s.soilWetThreshold) {
     s.soilWetThreshold = min(100, s.soilDryThreshold + 5);
@@ -59,6 +61,7 @@ static void validateAndClamp(SystemSettings& s) {
 
 static void writeToFlash(const SystemSettings& s) {
   settingsPrefs.putInt("rain", s.rainThreshold);
+  settingsPrefs.putInt("lightDark", s.lightDarkThreshold);
   settingsPrefs.putInt("soilDry", s.soilDryThreshold);
   settingsPrefs.putInt("soilWet", s.soilWetThreshold);
   settingsPrefs.putInt("tankCm", s.tankDepthCm);
@@ -75,8 +78,9 @@ void initSettings() {
   settingsPrefs.begin("settings", false);
   SystemSettings def = getDefaultSettings();
 
-  currentSettings.rainThreshold    = settingsPrefs.getInt("rain", def.rainThreshold);
-  currentSettings.soilDryThreshold = settingsPrefs.getInt("soilDry", def.soilDryThreshold);
+  currentSettings.rainThreshold      = settingsPrefs.getInt("rain", def.rainThreshold);
+  currentSettings.lightDarkThreshold = settingsPrefs.getInt("lightDark", def.lightDarkThreshold);
+  currentSettings.soilDryThreshold   = settingsPrefs.getInt("soilDry", def.soilDryThreshold);
   currentSettings.soilWetThreshold = settingsPrefs.getInt("soilWet", def.soilWetThreshold);
   currentSettings.tankDepthCm      = settingsPrefs.getInt("tankCm", def.tankDepthCm);
   currentSettings.waterLowPercent  = settingsPrefs.getInt("waterLow", def.waterLowPercent);
@@ -107,12 +111,13 @@ void resetSettingsToDefault() {
 }
 
 String settingsToJson() {
-  char buf[220];
+  char buf[260];
   snprintf(buf, sizeof(buf),
-           "{\"rain\":%d,\"soilDry\":%d,\"soilWet\":%d,\"tankCm\":%d,\"waterLow\":%d,"
+           "{\"rain\":%d,\"lightDark\":%d,\"soilDry\":%d,\"soilWet\":%d,\"tankCm\":%d,\"waterLow\":%d,"
            "\"airHi\":%.1f,\"airLo\":%.1f,\"watHi\":%.1f,\"watLo\":%.1f,"
            "\"awnOpen\":%lu,\"awnClose\":%lu}",
            currentSettings.rainThreshold,
+           currentSettings.lightDarkThreshold,
            currentSettings.soilDryThreshold,
            currentSettings.soilWetThreshold,
            currentSettings.tankDepthCm,
@@ -150,8 +155,9 @@ bool applySettingsFromJson(const char* json) {
   double val = 0;
   int matched = 0;
 
-  if (extractNumber(json, "rain", val))     { s.rainThreshold    = (int)lround(val); matched++; }
-  if (extractNumber(json, "soilDry", val))  { s.soilDryThreshold = (int)lround(val); matched++; }
+  if (extractNumber(json, "rain", val))      { s.rainThreshold      = (int)lround(val); matched++; }
+  if (extractNumber(json, "lightDark", val)) { s.lightDarkThreshold = (int)lround(val); matched++; }
+  if (extractNumber(json, "soilDry", val))   { s.soilDryThreshold   = (int)lround(val); matched++; }
   if (extractNumber(json, "soilWet", val))  { s.soilWetThreshold = (int)lround(val); matched++; }
   if (extractNumber(json, "tankCm", val))   { s.tankDepthCm      = (int)lround(val); matched++; }
   if (extractNumber(json, "waterLow", val)) { s.waterLowPercent  = (int)lround(val); matched++; }

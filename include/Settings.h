@@ -5,6 +5,7 @@
 
 struct SystemSettings {
   int           rainThreshold;     // raw mưa < ngưỡng -> có mưa (100..4095)
+  int           lightDarkThreshold;// raw ánh sáng >= ngưỡng -> trời tối, bật đèn (100..4095)
   int           soilDryThreshold;  // % độ ẩm đất < ngưỡng -> bật bơm (0..95)
   int           soilWetThreshold;  // % độ ẩm đất > ngưỡng -> tắt bơm (5..100)
   int           tankDepthCm;       // Chiều sâu bể nước từ cảm biến tới đáy (cm)
